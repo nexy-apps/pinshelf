@@ -123,9 +123,10 @@ targets:
         PINSHELF_DISPLAY_NAME: Pinshelf
         # 更新ファイルの署名を確かめる公開鍵（秘密鍵は、作者の金庫の中。アカウント名 nexy-release）
         PINSHELF_UPDATE_PUBLIC_KEY: "btZMA9m6IhHTFewQG183f6jcLXfvO+GlDfEzWSmZZ28="
-        # 不具合の報告・改善の依頼の中継の URL。中継を Cloudflare に置いたら、その URL（https://feedback.〈名前〉.workers.dev）を書く。
-        # 空のあいだは、配る版のメニューに「不具合の報告・改善の依頼…」を出さない
-        PINSHELF_FEEDBACK_ENDPOINT: ""
+        # 不具合の報告・改善の依頼の中継の URL（Pin シリーズ共通。Cloudflare Workers）。配る版と make install はここに送る。
+        # 配ったあとは変えない（変えると、配った版から報告が届かなくなる。共通のノート「Pinシリーズの決まり」の 9 の節）。
+        # 空にすると、メニューに「不具合の報告・改善の依頼…」を出さない
+        PINSHELF_FEEDBACK_ENDPOINT: "https://feedback.nexy-apps.workers.dev"
         # 署名は、自分で作った証明書で行う（Apple の Developer ID は使わない）。証明書は下の configs で分ける
         CODE_SIGN_STYLE: Manual
         DEVELOPMENT_TEAM: ""

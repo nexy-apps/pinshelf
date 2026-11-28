@@ -19,7 +19,7 @@
 </p>
 
 > [!NOTE]
-> **いまは β 版です。** 思わぬ不具合があるかもしれません。見つけたら [Issues](https://github.com/nexy-apps/pinshelf/issues) で教えてください。操作や設定の保存形式は、正式版までに変わることがあります。
+> **いまは β 版です。** 思わぬ不具合があるかもしれません。見つけたら、メニューバーのアイコン →「不具合の報告・改善の依頼…」から教えてください（GitHub のアカウントは要りません）。操作や設定の保存形式は、正式版までに変わることがあります。
 
 > **English:** Pinshelf is a macOS menu bar app that gives you a temporary "shelf" for the files you are dragging. Start a drag and a shelf slides out from the edge of the screen, or shake the cursor to open one right where you are. Drop files, text, or links on it, then drag them out wherever you need them. The UI is currently in Japanese.
 
@@ -178,7 +178,8 @@ macOS は、アプリが同じものかを「アプリの ID ＋ 署名の証明
 ## 必要な許可とプライバシー
 
 - アクセシビリティ・入力監視・画面収録などの許可は求めません。ほかのアプリで始まったドラッグは、マウスのボタンの押し・離しと、ドラッグ用のクリップボードの変化で見つけます。キーボードの入力は監視しません
-- ネットワークに接続するのは、新しい版の確認と、その更新のダウンロードのときだけです。接続先は GitHub（版の一覧 `https://nexy-apps.github.io/pinshelf/appcast.xml` と、Releases の更新ファイル）で、棚の中身・使い方・Mac の情報は送りません（GitHub には、接続元の IP アドレスと、アプリの名前と版が伝わります）。自動の確認は、設定の「一般」→「新しい版を自動で確かめる」で止められます
+- ネットワークに接続するのは、新しい版の確認と、その更新のダウンロードのとき、それと「不具合の報告・改善の依頼…」で送ったときだけです。接続先は GitHub（版の一覧 `https://nexy-apps.github.io/pinshelf/appcast.xml` と、Releases の更新ファイル）で、棚の中身・使い方・Mac の情報は送りません（GitHub には、接続元の IP アドレスと、アプリの名前と版が伝わります）。自動の確認は、設定の「一般」→「新しい版を自動で確かめる」で止められます
+- 「不具合の報告・改善の依頼…」で送ると、書いた内容と、送る前にフォームに表示した情報（Pinshelf の版・macOS の版・Mac の種類・初期値から変えた設定・画面の数・棚と中身の数）を、中継（`https://feedback.nexy-apps.workers.dev`）を通して [Issues](https://github.com/nexy-apps/pinshelf/issues) に送ります。**Issues は公開されます。** 添付した画像は公開されず、作者だけが見られる場所に置きます。ファイルの名前・棚の名前・メールアドレスは送りません。回数の上限を数えるために、送るたびに同じ、でたらめな ID（このアプリの中で作ったもの）も送ります
 - 更新ファイルは、作者の鍵（EdDSA）の署名を確かめてから入れます。合わないものは入れません
 - 棚はファイルをコピーせず、場所（security-scoped bookmark）を覚えるだけです。元のファイルが動くのは、棚からドラッグで取り出したとき（Finder と同じく、同じディスクなら移動）だけです
 - 棚の中身（ファイルの場所・テキスト・リンク）・位置・名前・色・最近閉じた棚は、`~/Library/Containers/app.nexy.Pinshelf/Data/Library/Application Support/Pinshelf/shelves.json` に保存します（自分でビルドした Pinshelf Dev は `app.nexy.Pinshelf.dev` の中）
@@ -193,7 +194,7 @@ macOS は、アプリが同じものかを「アプリの ID ＋ 署名の証明
 - コードの構成と設計のメモ：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - テスト：`make test`（シェイクの判定・棚の位置・棚の中身・保存の形式・設定・大きさなど、画面に関係ない処理）。画面の操作は [docs/TESTING.md](docs/TESTING.md) の一覧で手で確かめます
 
-不具合の報告や提案は [Issues](https://github.com/nexy-apps/pinshelf/issues) へどうぞ。
+不具合の報告や改善の依頼は、アプリのメニューバーのアイコン →「不具合の報告・改善の依頼…」から送れます（GitHub のアカウントは要りません）。送った内容は [Issues](https://github.com/nexy-apps/pinshelf/issues) に届き、返事や経過もそこに書きます。GitHub のアカウントがあれば、Issues に直接書いてもかまいません。
 
 ## ライセンス
 
