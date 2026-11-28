@@ -29,6 +29,8 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
     var onClearRecentShelves: (() -> Void)?
     var onOpenEdgeShelf: (() -> Void)?
     var onOpenSettings: (() -> Void)?
+    /// 「不具合の報告・改善の依頼…」を選んだ。nil のとき（中継の URL のないビルド）は、メニューに出さない
+    var onReportFeedback: (() -> Void)?
     /// 重ねている間に見せる操作（コピー・移動）
     var dropOperation: (() -> NSDragOperation)?
     /// 落とされた（ペーストボード・アイコンの枠）。受け取ったら true を返す
@@ -112,6 +114,10 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
             check.isEnabled = updates.canCheck
             menu.addItem(check)
         }
+        // 不具合の報告・改善の依頼（中継の URL の入ったビルドだけ）
+        if onReportFeedback != nil {
+            menu.addItem(item("不具合の報告・改善の依頼…", action: #selector(reportFeedback)))
+        }
         menu.addItem(.separator())
         let quit = NSMenuItem(title: "Pinshelf を終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
@@ -141,6 +147,7 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
     @objc private func openSettings() { onOpenSettings?() }
     @objc private func addFromClipboard() { onAddFromClipboard?(iconFrame) }
     @objc private func checkForUpdates() { updates.check() }
+    @objc private func reportFeedback() { onReportFeedback?() }
 
     // MARK: - 新しい版の知らせ
 
