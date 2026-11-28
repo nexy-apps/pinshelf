@@ -50,6 +50,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.onNewShelf = { [weak self] in self?.coordinator.openShelfFromMenu() }
         statusItem.onOpenEdgeShelf = { [weak self] in self?.coordinator.openEdgeShelf() }
         statusItem.onOpenSettings = { [weak self] in self?.openSettings() }
+        if FeedbackReporter.endpoint != nil {
+            statusItem.onReportFeedback = { [weak self] in
+                FeedbackReporter.show(shelves: self?.coordinator.shelves ?? [])
+            }
+        }
         statusItem.favoriteShelves = { [weak self] in self?.coordinator.favoriteShelfEntries() ?? [] }
         statusItem.onSelectFavoriteShelf = { [weak self] id in self?.coordinator.showFavoriteShelf(id: id) }
         statusItem.onRemoveFavoriteShelf = { [weak self] id in self?.coordinator.removeFavorite(id: id) }
