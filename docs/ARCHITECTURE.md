@@ -219,7 +219,7 @@ Pinshot と同じ決まりにしている。
 
 - 版は `project.yml` の `CFBundleShortVersionString` と、ビルド番号 `CFBundleVersion` で決める。`make dist`・`make publish` も、ここから版を読む
 - 1.0.0 より前は β 版。設定画面の版にも「（β 版）」と出る。正式版は 1.0.0 にする
-- 出すたびに、版とビルド番号を上げ、`scripts/release-changes.md`（この版の変更）を書き直す
+- 出すたびに、版とビルド番号を上げ、`scripts/release-changes.md`（この版の変更）を書き直す（書き方は Pin シリーズで共通。ファイルの頭の覚え書きと、共通のノート「Pinシリーズの決まり」の 7 の節の「リリースの説明の書き方」）
 - `make publish BETA=1` で β 版としてプレリリースにする（タグは `v<版>-beta.1`。説明の先頭に `scripts/release-notes-beta.md` の注意が付く）。正式版は `BETA` を付けずに `make publish`
 - リリースの説明は「この版の変更」＋「ダウンロードと開き方」（`scripts/release-notes.md`）をつなげたもの。`make publish` は GitHub CLI（`gh`）で Release を作る
 - `make publish` は、先にコミット済みで GitHub の main と同じか・タグがまだないかを確かめ（`scripts/publish-check.sh git`）、金庫を開けてから、金庫の更新の鍵が `project.yml` の公開鍵と合うかを確かめる（`publish-check.sh key`）。そろっていなければ何も作らずに止まる。そのあと、DMG と zip を作り、`build/appcast-site`（金庫を開ける前に取り寄せておいた版の一覧の置き場所）の `pinshelf/appcast.xml` を作り直し、Release を作ってから、版の一覧をコミットしてプッシュする。置き場所は Pin シリーズの 3 つで共有するので、プッシュは `scripts/push-appcast.sh` が、送る直前に置き場所の最新を取り直し（main のブランチごと合わせる）、その上に `pinshelf/appcast.xml` だけを置き直してから行い、断られたら 3 回までやり直す（取り寄せてからビルドと署名の数分の間に、ほかのアプリが先に送ると、そのままでは断られて「Release は出たのに版の一覧が古い」になるため。2026-11 に Pinshot で 2 回起きた）。止まったときは、出てくるコマンドをもう一度流せば送り直せる。版の一覧に署名するとき、Mac が画面で金庫のパスワードをもう一度聞く（金庫は開いているが、更新の鍵を確認なしに使ってよい道具に `generate_appcast` が入っていないため。「許可」で進める）。Release は `gh` に `--repo nexy-apps/pinshelf` を渡して作る（手元には写しの `yzanbo` など、送り先がほかにもあるため）
