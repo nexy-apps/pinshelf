@@ -43,7 +43,7 @@ enum ClipboardImporter {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let existing = Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
-            let name = ClipboardFiles.uniqueName(ClipboardFiles.imageFileName(at: date), existing: existing)
+            let name = ClipboardFiles.uniqueName(ClipboardFiles.imageFileName(prefix: String(localized: "クリップボード"), at: date), existing: existing)
             let url = folder.appending(path: name)
             try png.write(to: url, options: .atomic)
             return url

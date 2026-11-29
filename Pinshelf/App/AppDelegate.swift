@@ -22,8 +22,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var mainMenu = MainMenu(openSettings: { [weak self] in self?.openSettings() })
     /// 終了の合図（killall など）を受けて、ふつうに終了する（棚を保存してから止まる）
     private var terminateSignal: (any DispatchSourceSignal)?
+    /// 棚などを動かし始めたか（開き直したときは、前の Pinshelf を待ってから動き始める）
+    private var isStarted = false
 
     static func main() {
+        // 画面の言葉を読む前に、画面の言語を決める
+        InterfaceLanguage.apply()
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate
@@ -41,6 +45,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppIcon.applyToApp()
         mainMenu.install()
         handleTerminateSignal()
+        // 言語を変えて開き直したときは、前の Pinshelf が棚を保存して終わるのを待ってから動き始める
+        Task { @MainActor in
+            await AppRelaunch.waitForPreviousInstance()
+            self.start()
+        }
+    }
+
+    /// 棚・メニューバーのアイコン・更新の仕組みを動かし始める
+    private func start() {
+        isStarted = true
         coordinator.openSettings = { [weak self] in self?.openSettings() }
         coordinator.start()
         updater = SparkleUpdater.start(updates: updates)
@@ -85,6 +99,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// 終了するとき（メニューの終了・ログアウト・make stop など）、棚を保存する
     func applicationWillTerminate(_ notification: Notification) {
+        // 動き始める前（前の Pinshelf を待っている間）に終わるときは、保存しない（読み込む前の空の棚で上書きしないように）
+        guard isStarted else { return }
         coordinator.stop()
     }
 

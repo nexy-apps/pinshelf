@@ -33,7 +33,7 @@ enum FeedbackReporter {
 
     // MARK: - 設定
 
-    /// 設定の画面と同じ言葉で並べる（タブの順・画面の上からの順）
+    /// 設定の画面と同じ言葉で並べる（タブの順・画面の上からの順）。画面の言語によらず、訳す前の日本語で送る（Pin シリーズの決まり 16 の節）
     private static func settings(defaults store: UserDefaults = .standard) -> [FeedbackContext.Setting] {
         let trigger = TriggerSettings(defaults: store)
         let behavior = ShelfBehaviorSettings(defaults: store)
@@ -51,14 +51,17 @@ enum FeedbackReporter {
             // 出し方（2 つのスイッチは、いつも送る）
             fromTrigger("出し方：ドラッグを始めたら、画面の端に棚を出す", always: true) { onOff($0.triggerMode.usesEdge) },
             fromTrigger("出し方：ドラッグ中にマウスを振ったら、棚を出す", always: true) { onOff($0.triggerMode.usesShake) },
-            fromTrigger("出し方：出す端") { $0.edgePreference.title },
-            fromTrigger("出し方：出すとき") { $0.edgeRevealTiming.title },
-            fromTrigger("出し方：出す高さ") { $0.edgeVerticalPosition.title },
-            fromTrigger("出し方：感度") { $0.shakeSensitivity.title },
-            fromTrigger("出し方：ドラッグ中に押すキー") { $0.triggerModifier.title },
+            fromTrigger("出し方：出す端") { $0.edgePreference.title.key },
+            fromTrigger("出し方：出すとき") { $0.edgeRevealTiming.title.key },
+            fromTrigger("出し方：出す高さ") { $0.edgeVerticalPosition.title.key },
+            fromTrigger("出し方：感度") { $0.shakeSensitivity.title.key },
+            fromTrigger("出し方：ドラッグ中に押すキー") { $0.triggerModifier.title.key },
             // 一般
-            fromBehavior("一般：入れる棚") { $0.inboxDestination.title },
-            fromBehavior("一般：クリップボードから棚へ") { $0.clipboardShortcut.title },
+            .init(name: "一般：言語",
+                  value: AppLanguageSetting(defaults: store, domain: Bundle.main.bundleIdentifier ?? "").value.title.key,
+                  initial: AppLanguage.automatic.title.key),
+            fromBehavior("一般：入れる棚") { $0.inboxDestination.title.key },
+            fromBehavior("一般：クリップボードから棚へ") { $0.clipboardShortcut.title.key },
             // 棚
             fromBehavior("棚：縁をつかんで変えた大きさを、標準にする") { onOff($0.remembersResizedSize) },
             fromBehavior("棚：画面の端まで運んだら、自動でしまう") { onOff($0.docksWhenDraggedToEdge) },

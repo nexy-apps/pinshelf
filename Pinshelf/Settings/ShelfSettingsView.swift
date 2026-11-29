@@ -90,12 +90,12 @@ struct ShelfSettingsView: View {
 
 /// 標準の大きさ（幅 × 高さ）を変える欄
 private struct ShelfSizeEditor: View {
-    let title: String
-    let info: String?
+    let title: LocalizedStringResource
+    let info: LocalizedStringResource?
     @AppStorage private var width: Double
     @AppStorage private var height: Double
 
-    init(_ title: String, kind: ShelfSizing.Kind, info: String? = nil) {
+    init(_ title: LocalizedStringResource, kind: ShelfSizing.Kind, info: LocalizedStringResource? = nil) {
         self.title = title
         self.info = info
         _width = AppStorage(wrappedValue: Double(ShelfSizing.defaultSize(for: kind).width), ShelfSizing.widthKey(for: kind))
@@ -105,10 +105,10 @@ private struct ShelfSizeEditor: View {
     var body: some View {
         LabeledContent {
             HStack(spacing: 6) {
-                dimensionField("幅", value: $width, range: Double(ShelfSizing.minimumSize.width)...Double(ShelfSizing.maximumSize.width))
+                dimensionField(String(localized: "幅"), value: $width, range: Double(ShelfSizing.minimumSize.width)...Double(ShelfSizing.maximumSize.width))
                 Text("×")
                     .foregroundStyle(.secondary)
-                dimensionField("高さ", value: $height, range: Double(ShelfSizing.minimumSize.height)...Double(ShelfSizing.maximumSize.height))
+                dimensionField(String(localized: "高さ"), value: $height, range: Double(ShelfSizing.minimumSize.height)...Double(ShelfSizing.maximumSize.height))
                 Text("pt")
                     .foregroundStyle(.secondary)
             }

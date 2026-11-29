@@ -121,7 +121,7 @@ struct ShelfUnitTile: View {
     }
 
     private var title: String {
-        isStack ? "\(first.content.displayName) ほか \(unit.count - 1) 個" : first.content.displayName
+        isStack ? String(localized: "\(first.content.displayName) ほか \(unit.count - 1) 個") : first.content.displayName
     }
 
     private var background: Color {

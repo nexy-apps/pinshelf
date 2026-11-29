@@ -4,7 +4,7 @@ import SwiftUI
 
 extension ShelfColor {
     /// 表示名
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .none: "なし"
         case .red: "赤"
@@ -40,7 +40,7 @@ extension ShelfColor {
     var menuImage: NSImage {
         let symbol = self == .none ? "circle" : "circle.fill"
         let configuration = NSImage.SymbolConfiguration(paletteColors: [nsColor ?? .secondaryLabelColor])
-        return NSImage(systemSymbolName: symbol, accessibilityDescription: title)?
+        return NSImage(systemSymbolName: symbol, accessibilityDescription: String(localized: title))?
             .withSymbolConfiguration(configuration) ?? NSImage()
     }
 }

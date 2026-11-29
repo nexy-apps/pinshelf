@@ -11,6 +11,8 @@ Pinshelf/
 │   ├── HotKey                どこからでも使えるショートカット（Carbon の RegisterEventHotKey。アクセシビリティの権限は要らない）
 │   ├── DockIcon・MainMenu    設定・お気に入り一覧・更新の画面を開いている間だけ Dock と上のメニューバーに出す、そのときのアプリのメニュー
 │   ├── AppIcon               アプリのアイコンと 1 色の印。アイコンを出すところは、すべてここから使う
+│   ├── AppRelaunch           開き直す（言語を変えたとき）。新しい Pinshelf は、前の Pinshelf が棚を保存して終わるのを待ってから動き始める
+│   ├── InterfaceLanguage     画面の言語を起動したときに決める（自動なら、Mac のいちばん上の言語が日本語なら日本語、ほかは英語）
 │   └── AppInfo               記録（Logger の subsystem）と、版・ビルド番号の読み出し
 ├── Monitoring/
 │   └── DragMonitor           ほかのアプリで始まったドラッグも含めて、ドラッグの始まり・動き・終わりを見つける（権限なし）
@@ -53,6 +55,7 @@ Pinshelf/
 │   └── SettingsComponents・SettingsLabels  設定の共通の部品（ⓘ の説明など）と、選択肢の表示名
 ├── Persistence/
 │   └── ShelfPersistence      棚の中身をファイルに保存する（少し待ってまとめて保存）・起動時に読み込む
+├── Localizable.xcstrings   画面の言葉の翻訳表（日本語が元で、英語の訳を書く。make l10n-check で抜けを確かめる）
 └── Assets.xcassets         アプリのアイコンと 1 色の印（make icon で書き出す。手で直さない）
 
 PinshelfCore/       画面に依存しないロジック（Swift パッケージ。アプリには静的ライブラリとして組み込む。テストはここ）
@@ -65,7 +68,8 @@ PinshelfCore/       画面に依存しないロジック（Swift パッケージ
 ├── ShelfBehavior・Clipboard   入れる棚・取り出したあとの扱いなどの設定、クリップボードのショートカット
 ├── LaunchAtLogin              ログイン時に起動（SMAppService）
 ├── AppUpdates                 更新の状態（使えるか・自動で確かめるか・知らせる新しい版）。更新そのものは AppUpdateService（アプリでは SparkleUpdater）が受け持つ
-└── AppVersion                 版の見せ方（1.0.0 より前は β 版）
+├── AppLanguage                画面の言語の設定（自動・日本語・English。アプリの設定の AppleLanguages に書く）と、画面に出す言語の決め方
+└── AppVersion                 版の見分け方（1.0.0 より前は β 版。「（β 版）」の言葉はアプリの側で付ける）
 
 scripts/
 ├── make-app-icon.swift      アプリのアイコンと 1 色の印をコードで描いて、Assets.xcassets に書き出す（make icon）
@@ -73,7 +77,8 @@ scripts/
 ├── create-nexy-keys.sh      配る版用の証明書・更新の鍵・それを入れる金庫を作る（作者が 1 回だけ。Pin シリーズで共通）
 ├── vault.sh                 金庫を開けてコマンドを流し、必ず閉める（make dist・make publish）
 ├── signing-check.sh         配る版用の証明書が使えるか・アプリがその証明書で署名されたかを、指紋（SHA-1）で確かめる（make dist）
-├── make-appcast.sh          更新ファイル（zip）に署名して、版の一覧（appcast.xml）を作る（make publish・make update-test）
+├── make-appcast.sh          更新ファイル（zip）に署名して、版の一覧（appcast.xml）を作る。更新の説明は日本語と英語を出し分ける（make publish・make update-test）
+├── check-localizations.swift  画面の言葉の訳の抜けを、ビルドが書き出す一覧と翻訳表を比べて確かめる（make l10n-check）
 ├── publish-check.sh         公開の前に、Git の状態と更新の鍵を確かめる（make publish）
 ├── push-appcast.sh          版の一覧を、Pin シリーズで共有する置き場所に、最新を取り直してから送る（make publish）
 ├── update-test.sh           更新を手元で通しで試す準備をする（make update-test。update-test-key.swift は、その試験用の鍵を作る）
@@ -218,7 +223,7 @@ Developer ID に登録しない前提で、[Sparkle](https://sparkle-project.org
 Pinshot と同じ決まりにしている。
 
 - 版は `project.yml` の `CFBundleShortVersionString` と、ビルド番号 `CFBundleVersion` で決める。`make dist`・`make publish` も、ここから版を読む
-- 1.0.0 より前は β 版。設定画面の版にも「（β 版）」と出る。正式版は 1.0.0 にする
+- 1.0.0 より前は β 版。設定画面の版にも「（β 版）」（英語の画面では「(beta)」）と出る。正式版は 1.0.0 にする
 - 出すたびに、版とビルド番号を上げ、`scripts/release-changes.md`（この版の変更）を書き直す（書き方は Pin シリーズで共通。ファイルの頭の覚え書きと、共通のノート「Pinシリーズの決まり」の 7 の節の「リリースの説明の書き方」）
 - `make publish BETA=1` で β 版としてプレリリースにする（タグは `v<版>-beta.1`。説明の先頭に `scripts/release-notes-beta.md` の注意が付く）。正式版は `BETA` を付けずに `make publish`
 - リリースの説明は「この版の変更」＋「ダウンロードと開き方」（`scripts/release-notes.md`）をつなげたもの。`make publish` は GitHub CLI（`gh`）で Release を作る
@@ -235,6 +240,21 @@ Pinshot と同じ決まりにしている。
 - 「画面の端にしまう」（今この棚をしまう）と紛らわしくならないよう、すべての棚の設定は「画面の端まで運んだら、自動でしまう」とし、「すべての棚」の見出しの下にまとめる
 - 設定画面では、スイッチの下に今の状態を言い直すだけの説明は置かない（説明は ⓘ の中）。選択肢の意味が分かりにくい項目にだけ、選んだものの説明を出す
 - 設定画面のタブの絵は、項目の種類を表すものなので SF Symbol のまま。アプリを表すところ（メニューバー・帯・空の棚）は、アプリの印を使う
+
+### 画面の言葉（日本語と英語）
+
+決まりは Pin シリーズで共通（共通のノート「Pinシリーズの決まり」の 16 の節）。
+
+- 日本語が元の言語で、英語の訳を String Catalog（`Pinshelf/Localizable.xcstrings`）に書く。キーは日本語の文そのもの
+- 画面の言語は、起動したときに Pinshelf が決める（`InterfaceLanguage`。`main` の最初）。初めは「自動」で、Mac のいちばん上の言語が日本語なら日本語、ほかは英語。macOS に任せると、「ドイツ語、日本語」のように対応していない言語の次に日本語を置いた人も日本語になるので、決めた言語を、起動したときだけ効く設定（引数のドメイン。`UserDefaults.setVolatileDomain`。保存はしない）に入れる。手元の Mac の設定や起動の引数より優先されることを、試しのアプリで確かめた。起動の引数で `-AppleLanguages` を渡したとき（英語の画面を確かめるときなど）は、それを使う
+- 設定の「一般」→「言語」で、自動・日本語・English を選べる（`AppLanguage`）。選んだ言語は、アプリの設定の `AppleLanguages` に書く（自動なら消す）。macOS のシステム設定でアプリごとに選んだ言語と同じ置き場所なので、どちらで変えても食い違わない。macOS は起動したときに言語を決めるので、選んだ言語がいまの言語と違えば「開き直す」ボタンを出す。開き直すときは、新しい Pinshelf を開いてからいまの Pinshelf を終了し（終了するときに棚を保存する）、新しい Pinshelf は前の Pinshelf が終わるのを待ってから動き始める（`AppRelaunch`。保存し終える前の棚を読まないように。待っている間に終わるときは保存しない）
+- SwiftUI に文字をそのまま書いたところは自動で訳の対象になる。設定の部品（`SettingTitle`・`SettingsNote`・`OptionPicker` など）と選択肢の名前・説明（`SettingsLabels`・`ShelfColor+UI`）は `LocalizedStringResource` で受け渡す。AppKit（メニュー・ポップアップの説明・ウィンドウの題名・ファイルを選ぶ画面）と、`String` を返すところは `String(localized:)` で書く
+- 「3 個」などの件数は、翻訳表の複数形の書き分けで英語の 1 item / 2 items を分ける。語順が変わる文は、つなぎ合わせずに文ごと訳す（「%@ ほか %lld 個」→「%@ and %lld more」）
+- 画面に依存しない中心のロジック（PinshelfCore）には、画面の言葉を置かない。版の「（β 版）」はアプリの側で付け、クリップボードの画像のファイル名の頭の言葉（「クリップボード」「Clipboard」）はアプリの側で訳して渡す
+- 名前のない棚をお気に入りにしたときの仮の名前は、言語によらない「#1」「#2」…にする（数字だけだと、見出しで名前の横に並ぶ件数と見分けにくいため）。前の版で付いた「棚 1」はそのまま残し、番号を数えるときはどちらも使っている番号として見る
+- 不具合・改善の依頼の報告に付ける設定の一覧は、画面の言語によらず日本語のまま送る（作者が読むため）。選択肢の名前は、訳す前の日本語（`LocalizedStringResource` の `key`）を使う。記録（Logger）も日本語のまま
+- Xcode の画面でビルドすると、翻訳表に新しい言葉が自動で足されるが、`make build`（xcodebuild）では足されない。言葉を足したり変えたりしたら `make l10n-check` を流し、出てきた言葉を英語の訳と一緒に翻訳表に書き足す
+- 更新の画面の説明は、`scripts/release-changes.md` の「**English:**」の行から後ろを英語の説明として、版の一覧に `xml:lang="ja"`・`xml:lang="en"` の 2 つの説明を載せる（`make-appcast.sh`）。Sparkle が使う人の言語に合うほうを選ぶ
 
 ## テスト
 

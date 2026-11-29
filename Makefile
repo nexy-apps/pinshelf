@@ -90,7 +90,7 @@ APPCAST_FILE := pinshelf/appcast.xml
 UPDATE_TEST_PORT ?= 8765
 
 .PHONY: generate build release dist dist-in-vault publish publish-in-vault appcast-site run stop install install-build uninstall \
-	test clean cert setup icon readme-images sparkle update-test update-test-log dev-signing
+	test l10n-check clean cert setup icon readme-images sparkle update-test update-test-log dev-signing
 
 # アイコンを描くスクリプトをビルドする場所
 ICON_TOOL_DIR := $(DERIVED_DATA)/icon-tool
@@ -271,6 +271,14 @@ SWIFT_TEST_FLAGS ?= --disable-sandbox
 export CLANG_MODULE_CACHE_PATH ?= $(or $(TMPDIR),/tmp)/clang-module-cache
 test:
 	cd PinshelfCore && swift test $(SWIFT_TEST_FLAGS)
+
+# 画面の言葉の訳の抜けを確かめる（開発用にビルドしてから、翻訳表 Pinshelf/Localizable.xcstrings と比べる）。
+# 言葉を足したり変えたりしたら流す。make build（xcodebuild）では翻訳表に言葉が自動で足されないので、出てきた言葉を英語の訳と一緒に書き足す
+L10N_TOOL_DIR := $(DERIVED_DATA)/l10n-tool
+l10n-check: build
+	mkdir -p $(L10N_TOOL_DIR)
+	swiftc -O -module-cache-path $(L10N_TOOL_DIR)/cache scripts/check-localizations.swift -o $(L10N_TOOL_DIR)/check-localizations
+	$(L10N_TOOL_DIR)/check-localizations $(DERIVED_DATA)/Build/Intermediates.noindex/Pinshelf.build/Debug/Pinshelf.build/Objects-normal/* Pinshelf/Localizable.xcstrings
 
 # 最初に 1 回だけ流す: GitHub に送る前（push の前）に自動テストを流す git hooks（.githooks/pre-push）を有効にする
 setup:

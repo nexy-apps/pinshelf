@@ -24,7 +24,7 @@ final class FavoritesWindowController {
         // 大きさは使う人が決める（中身に合わせて変えると、一覧が空になったときに縮んでしまう）
         controller.sizingOptions = []
         let window = NSWindow(contentViewController: controller)
-        window.title = "お気に入り一覧"
+        window.title = String(localized: "お気に入り一覧")
         window.styleMask = [.titled, .closable, .resizable]
         window.setContentSize(NSSize(width: 360, height: 320))
         window.contentMinSize = NSSize(width: 300, height: 200)

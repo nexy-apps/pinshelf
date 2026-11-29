@@ -47,13 +47,13 @@ extension ShelfItemContent {
 extension StoredShelf {
     /// 名前のない棚を一覧に出すときの名前（「議事録.pdf ほか 2 個」など）
     var summaryTitle: String {
-        guard let first = items.first else { return "空の棚" }
+        guard let first = items.first else { return String(localized: "空の棚") }
         let name: String = switch first.content {
         case .file(let path, _): FileManager.default.displayName(atPath: path)
         case .link(let url): url.host() ?? url.absoluteString
         case .text(let text): ShelfItemContent.text(text).displayName
         }
-        return items.count > 1 ? "\(name) ほか \(items.count - 1) 個" : name
+        return items.count > 1 ? String(localized: "\(name) ほか \(items.count - 1) 個") : name
     }
 }
 

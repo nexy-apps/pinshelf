@@ -4,11 +4,12 @@ import Testing
 
 @Suite("クリップボードの画像のファイル")
 struct ClipboardFilesTests {
-    @Test("画像のファイル名に日時を入れる")
+    @Test("画像のファイル名に、頭の言葉と日時を入れる")
     func imageFileName() {
         let date = Date(timeIntervalSince1970: 1_795_000_000) // 2026-11-18 11:06:40 UTC
-        let name = ClipboardFiles.imageFileName(at: date, timeZone: TimeZone(identifier: "Asia/Tokyo")!)
-        #expect(name == "クリップボード 2026-11-18 20.06.40.png")
+        let tokyo = TimeZone(identifier: "Asia/Tokyo")!
+        #expect(ClipboardFiles.imageFileName(prefix: "クリップボード", at: date, timeZone: tokyo) == "クリップボード 2026-11-18 20.06.40.png")
+        #expect(ClipboardFiles.imageFileName(prefix: "Clipboard", at: date, timeZone: tokyo) == "Clipboard 2026-11-18 20.06.40.png")
     }
 
     @Test("同じ名前があれば番号を付ける")

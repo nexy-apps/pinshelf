@@ -42,9 +42,9 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
     /// ふだんのアイコン
     private let normalIcon = AppIcon.symbol(accessibilityDescription: "Pinshelf")
     /// 新しい版があるときのアイコン（右下に下向きの矢印の丸）
-    private let updateIcon = AppIcon.symbolWithUpdateBadge(accessibilityDescription: "Pinshelf（新しいバージョンがあります）")
+    private let updateIcon = AppIcon.symbolWithUpdateBadge(accessibilityDescription: String(localized: "Pinshelf（新しいバージョンがあります）"))
 
-    private static let toolTip = "Pinshelf（ここにドロップすると棚に入れます）"
+    private static let toolTip = String(localized: "Pinshelf（ここにドロップすると棚に入れます）")
 
     init(updates: AppUpdates) {
         self.updates = updates
@@ -73,14 +73,14 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
         menu.removeAllItems()
         // 自動で見つけた新しい版は、いちばん上で知らせる（選ぶと、更新の画面が出る）
         if let version = updates.pendingVersion {
-            let update = item("新しいバージョン \(version) があります…", action: #selector(checkForUpdates))
+            let update = item(String(localized: "新しいバージョン \(version) があります…"), action: #selector(checkForUpdates))
             update.image = NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: nil)
             menu.addItem(update)
             menu.addItem(.separator())
         }
-        menu.addItem(item("新しい棚を開く", action: #selector(newShelf)))
-        menu.addItem(item("画面の端の棚を開く", action: #selector(openEdgeShelf)))
-        let paste = item("クリップボードから棚へ", action: #selector(addFromClipboard))
+        menu.addItem(item(String(localized: "新しい棚を開く"), action: #selector(newShelf)))
+        menu.addItem(item(String(localized: "画面の端の棚を開く"), action: #selector(openEdgeShelf)))
+        let paste = item(String(localized: "クリップボードから棚へ"), action: #selector(addFromClipboard))
         let shortcut = ShelfBehaviorSettings(defaults: .standard).clipboardShortcut
         if shortcut != .off {
             paste.keyEquivalent = "v"
@@ -89,37 +89,37 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
         paste.isEnabled = ClipboardImporter.hasContents()
         menu.addItem(paste)
         menu.addItem(makeRecentShelvesItem())
-        menu.addItem(item("お気に入り一覧…", action: #selector(openFavorites)))
+        menu.addItem(item(String(localized: "お気に入り一覧…"), action: #selector(openFavorites)))
 
         let favorites = favoriteShelves?() ?? []
         if !favorites.isEmpty {
             menu.addItem(.separator())
-            menu.addItem(.sectionHeader(title: "お気に入りの棚"))
+            menu.addItem(.sectionHeader(title: String(localized: "お気に入りの棚")))
             for entry in favorites {
                 let shelfItem = self.shelfItem(entry.title, color: entry.color, id: entry.id, action: #selector(selectFavoriteShelf(_:)))
-                shelfItem.subtitle = "\(entry.count) 個"
+                shelfItem.subtitle = String(localized: "\(entry.count) 個")
                 shelfItem.state = entry.isVisible ? .on : .off
-                shelfItem.toolTip = entry.isVisible ? "出している棚を前に出す" : "閉じている棚を出す"
+                shelfItem.toolTip = entry.isVisible ? String(localized: "出している棚を前に出す") : String(localized: "閉じている棚を出す")
                 menu.addItem(shelfItem)
             }
             menu.addItem(makeRemoveFavoritesItem(favorites))
         }
 
         menu.addItem(.separator())
-        menu.addItem(item("設定…", action: #selector(openSettings), key: ","))
+        menu.addItem(item(String(localized: "設定…"), action: #selector(openSettings), key: ","))
         // 更新の機能を使えるビルドだけ（公開鍵の入っていないビルドでは出さない）
         if updates.isAvailable {
-            let check = item("アップデートを確認…", action: #selector(checkForUpdates))
+            let check = item(String(localized: "アップデートを確認…"), action: #selector(checkForUpdates))
             // 裏で確かめている途中・ダウンロードの途中は選べない
             check.isEnabled = updates.canCheck
             menu.addItem(check)
         }
         // 不具合の報告・改善の依頼（中継の URL の入ったビルドだけ）
         if onReportFeedback != nil {
-            menu.addItem(item("不具合の報告・改善の依頼…", action: #selector(reportFeedback)))
+            menu.addItem(item(String(localized: "不具合の報告・改善の依頼…"), action: #selector(reportFeedback)))
         }
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Pinshelf を終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: String(localized: "Pinshelf を終了"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
     }
 
@@ -154,13 +154,13 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
     /// 知らせる新しい版があれば、矢印の入ったアイコンに替え、なければふだんのアイコンに戻す
     private func showPendingUpdate(_ version: String?) {
         statusItem.button?.image = version == nil ? normalIcon : updateIcon
-        statusItem.button?.toolTip = version.map { "Pinshelf（新しいバージョン \($0) があります）" } ?? Self.toolTip
+        statusItem.button?.toolTip = version.map { String(localized: "Pinshelf（新しいバージョン \($0) があります）") } ?? Self.toolTip
     }
 
     /// 「最近閉じた棚 ▸」（閉じた棚がなければ選べない）
     private func makeRecentShelvesItem() -> NSMenuItem {
         let recent = recentShelves?() ?? []
-        let parent = NSMenuItem(title: "最近閉じた棚", action: nil, keyEquivalent: "")
+        let parent = NSMenuItem(title: String(localized: "最近閉じた棚"), action: nil, keyEquivalent: "")
         parent.isEnabled = !recent.isEmpty
         guard !recent.isEmpty else { return parent }
 
@@ -170,12 +170,15 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
         formatter.unitsStyle = .short
         for entry in recent {
             let shelfItem = self.shelfItem(entry.title, color: entry.color, id: entry.id, action: #selector(reopenRecentShelf(_:)))
-            shelfItem.subtitle = "\(entry.count) 個・\(formatter.localizedString(for: entry.closedAt, relativeTo: .now))"
-            shelfItem.toolTip = "閉じたときの位置に、中身ごと開き直す"
+            // 件数（英語では単数・複数を分ける）と、閉じてからの時間を並べる
+            let count = String(localized: "\(entry.count) 個")
+            let closed = formatter.localizedString(for: entry.closedAt, relativeTo: .now)
+            shelfItem.subtitle = String(localized: "\(count)・\(closed)")
+            shelfItem.toolTip = String(localized: "閉じたときの位置に、中身ごと開き直す")
             submenu.addItem(shelfItem)
         }
         submenu.addItem(.separator())
-        submenu.addItem(item("履歴を消す", action: #selector(clearRecentShelves)))
+        submenu.addItem(item(String(localized: "履歴を消す"), action: #selector(clearRecentShelves)))
         parent.submenu = submenu
         return parent
     }
@@ -194,13 +197,13 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
 
     /// 「お気に入りから削除 ▸」。削除する棚を、この中から選ぶ
     private func makeRemoveFavoritesItem(_ favorites: [FavoriteShelfEntry]) -> NSMenuItem {
-        let parent = NSMenuItem(title: "お気に入りから削除", action: nil, keyEquivalent: "")
+        let parent = NSMenuItem(title: String(localized: "お気に入りから削除"), action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for entry in favorites {
             let removeItem = shelfItem(entry.title, color: entry.color, id: entry.id, action: #selector(removeFavoriteShelf(_:)))
             removeItem.toolTip = entry.isVisible
-                ? "お気に入りから外す（棚は、ふつうの棚として残る）"
-                : "お気に入りから外して閉じる（「最近閉じた棚」から開き直せる）"
+                ? String(localized: "お気に入りから外す（棚は、ふつうの棚として残る）")
+                : String(localized: "お気に入りから外して閉じる（「最近閉じた棚」から開き直せる）")
             submenu.addItem(removeItem)
         }
         parent.submenu = submenu
