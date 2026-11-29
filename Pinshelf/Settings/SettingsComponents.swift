@@ -17,9 +17,9 @@ struct SettingsPane<Content: View>: View {
 
 /// 項目の下に添える小さな説明
 struct SettingsNote: View {
-    let text: String
+    let text: LocalizedStringResource
 
-    init(_ text: String) {
+    init(_ text: LocalizedStringResource) {
         self.text = text
     }
 
@@ -33,10 +33,10 @@ struct SettingsNote: View {
 
 /// 項目名と、その横の ⓘ（押すと説明が出る）。長い説明を並べず、画面を短く保つ
 struct SettingTitle: View {
-    let title: String
-    let info: String?
+    let title: LocalizedStringResource
+    let info: LocalizedStringResource?
 
-    init(_ title: String, info: String? = nil) {
+    init(_ title: LocalizedStringResource, info: LocalizedStringResource? = nil) {
         self.title = title
         self.info = info
     }
@@ -53,10 +53,10 @@ struct SettingTitle: View {
 
 /// 押すと説明を吹き出しで出す ⓘ のボタン
 struct InfoButton: View {
-    let text: String
+    let text: LocalizedStringResource
     @State private var isShown = false
 
-    init(_ text: String) {
+    init(_ text: LocalizedStringResource) {
         self.text = text
     }
 
@@ -81,16 +81,16 @@ struct InfoButton: View {
 
 /// 設定の選択肢（名前を持ち、すべての値を並べられる）
 protocol SettingsOption: CaseIterable, Hashable {
-    var title: String { get }
+    var title: LocalizedStringResource { get }
 }
 
 /// 選択肢をすべて並べた Picker
 struct OptionPicker<Option: SettingsOption>: View where Option.AllCases: RandomAccessCollection {
-    let title: String
-    let info: String?
+    let title: LocalizedStringResource
+    let info: LocalizedStringResource?
     @Binding var selection: Option
 
-    init(_ title: String, info: String? = nil, selection: Binding<Option>) {
+    init(_ title: LocalizedStringResource, info: LocalizedStringResource? = nil, selection: Binding<Option>) {
         self.title = title
         self.info = info
         _selection = selection
@@ -109,13 +109,15 @@ struct OptionPicker<Option: SettingsOption>: View where Option.AllCases: RandomA
 
 /// キー操作の一覧の 1 行
 struct KeyHintRow: View {
-    let action: String
-    let keys: String
+    let action: LocalizedStringResource
+    let keys: LocalizedStringResource
 
     var body: some View {
-        LabeledContent(action) {
+        LabeledContent {
             Text(keys)
                 .foregroundStyle(.secondary)
+        } label: {
+            Text(action)
         }
     }
 }

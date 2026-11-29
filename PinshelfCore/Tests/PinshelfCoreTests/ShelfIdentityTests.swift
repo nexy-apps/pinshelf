@@ -7,15 +7,22 @@ import Testing
 struct ShelfNamingTests {
     @Test("仮の名前は、使っていないいちばん小さい番号にする")
     func defaultName() {
-        #expect(ShelfNaming.defaultName(existing: []) == "棚 1")
-        #expect(ShelfNaming.defaultName(existing: ["棚 1", "棚 2"]) == "棚 3")
-        #expect(ShelfNaming.defaultName(existing: ["棚 2", "仕事"]) == "棚 1")
-        #expect(ShelfNaming.defaultName(existing: ["棚 1", "棚 3"]) == "棚 2")
+        #expect(ShelfNaming.defaultName(existing: []) == "#1")
+        #expect(ShelfNaming.defaultName(existing: ["#1", "#2"]) == "#3")
+        #expect(ShelfNaming.defaultName(existing: ["#2", "仕事"]) == "#1")
+        #expect(ShelfNaming.defaultName(existing: ["#1", "#3"]) == "#2")
     }
 
-    @Test("「棚 1」に似ているだけの名前は、番号として数えない")
+    @Test("前の版の仮の名前「棚 1」も、使っている番号として数える")
+    func countsLegacyNames() {
+        #expect(ShelfNaming.defaultName(existing: ["棚 1", "棚 2"]) == "#3")
+        #expect(ShelfNaming.defaultName(existing: ["棚 1", "#2"]) == "#3")
+        #expect(ShelfNaming.defaultName(existing: ["棚 2"]) == "#1")
+    }
+
+    @Test("仮の名前に似ているだけの名前は、番号として数えない")
     func ignoresLookalikes() {
-        #expect(ShelfNaming.defaultName(existing: ["棚1", "棚 一", "本棚 1"]) == "棚 1")
+        #expect(ShelfNaming.defaultName(existing: ["棚1", "棚 一", "本棚 1", "# 1", "#+1", "#1a", "#", "1"]) == "#1")
     }
 
     @Test("入力した名前は前後の空白を除き、空なら名前なしにする")

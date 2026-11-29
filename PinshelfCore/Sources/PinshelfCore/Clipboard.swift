@@ -28,12 +28,13 @@ public enum ClipboardFiles {
     public static let folderName = "Clipboard"
 
     /// 画像のファイル名（「クリップボード 2026-11-22 23.10.05.png」）
-    public static func imageFileName(at date: Date, timeZone: TimeZone = .current) -> String {
+    /// - Parameter prefix: 名前の頭の言葉（「クリップボード」「Clipboard」。画面の言語に合わせて、アプリの側で訳したものを渡す）
+    public static func imageFileName(prefix: String, at date: Date, timeZone: TimeZone = .current) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
         formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
-        return "クリップボード \(formatter.string(from: date)).png"
+        return "\(prefix) \(formatter.string(from: date)).png"
     }
 
     /// 同じ名前のファイルがあれば、「… 2.png」のように番号を付けた名前にする

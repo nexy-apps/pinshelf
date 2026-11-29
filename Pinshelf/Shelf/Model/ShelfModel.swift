@@ -56,7 +56,7 @@ final class ShelfModel {
 
     /// 「3 個」のような数の表示
     var countLabel: String {
-        isEmpty ? "空の棚" : "\(items.count) 個"
+        isEmpty ? String(localized: "空の棚") : String(localized: "\(items.count) 個")
     }
 
     private var behavior: ShelfBehaviorSettings {

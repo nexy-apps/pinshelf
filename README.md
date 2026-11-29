@@ -21,7 +21,11 @@
 > [!NOTE]
 > **いまは β 版です。** 思わぬ不具合があるかもしれません。見つけたら、メニューバーのアイコン →「不具合の報告・改善の依頼…」から教えてください（GitHub のアカウントは要りません）。操作や設定の保存形式は、正式版までに変わることがあります。
 
-> **English:** Pinshelf is a macOS menu bar app that gives you a temporary "shelf" for the files you are dragging. Start a drag and a shelf slides out from the edge of the screen, or shake the cursor to open one right where you are. Drop files, text, or links on it, then drag them out wherever you need them. The UI is currently in Japanese.
+> **English:** Pinshelf is a macOS menu bar app that gives you a temporary "shelf" for the files you are dragging. Start a drag and a shelf slides out from the edge of the screen, or shake the cursor to open one right where you are. Drop files, text, or links on it, then drag them out wherever you need them.
+>
+> - **Languages:** English and Japanese. By default, Pinshelf uses Japanese if your Mac's primary language is Japanese, and English otherwise. You can also choose a language in Settings > General > Language (Pinshelf reopens to switch).
+> - **Download:** Get `Pinshelf-<version>.dmg` from [Releases](https://github.com/nexy-apps/pinshelf/releases) and drag Pinshelf to Applications. Requires macOS 26 or later. Pinshelf is not notarized, so macOS blocks it the first time: click "Done", then go to System Settings > Privacy & Security and click "Open Anyway". After that, Pinshelf updates itself from the menu bar.
+> - **Feedback:** Choose "Report a Bug or Request a Feature…" from the menu bar icon (no GitHub account needed). Reports are posted to [Issues](https://github.com/nexy-apps/pinshelf/issues), which are public.
 
 ## 使い方
 
@@ -61,6 +65,7 @@
 - **メニューバー・クリップボードから入れる**：メニューバーのアイコンに落とすか、ショートカット（初期設定は ⌥⇧V）で、コピー中のものを棚に入れられます
 - **再起動しても残す**：棚の中身・位置・大きさを残し、再起動しても元に戻します。ログイン時に起動もできます
 - **アップデート**：新しい版を 1 時間に 1 回確かめ、メニューバーのアイコンの印とメニューで知らせます（画面には割り込みません）。メニューから、そのまま更新できます
+- **日本語と英語**：初めは「自動」で、Mac のいちばん上の言語が日本語なら日本語、ほかは English で出ます。設定の「一般」→「言語」で、日本語か English を選ぶこともできます（開き直すと切り替わります）
 - アクセシビリティなどの許可は要りません。フルスクリーンのアプリの上や、別のデスクトップでも使えます
 
 くわしい操作は [docs/USAGE.md](docs/USAGE.md) を見てください。
@@ -193,6 +198,7 @@ macOS は、アプリが同じものかを「アプリの ID ＋ 署名の証明
 
 - コードの構成と設計のメモ：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - テスト：`make test`（シェイクの判定・棚の位置・棚の中身・保存の形式・設定・大きさなど、画面に関係ない処理）。画面の操作は [docs/TESTING.md](docs/TESTING.md) の一覧で手で確かめます
+- 画面の言葉：日本語を元にして、英語の訳を [Pinshelf/Localizable.xcstrings](Pinshelf/Localizable.xcstrings) に書きます。言葉を足したり変えたりしたら `make l10n-check` で訳の抜けを確かめます。英語の画面は、Xcode のスキームの App Language を English にするか、`-AppleLanguages "(en)"` を付けて起動すると見られます
 
 不具合の報告や改善の依頼は、アプリのメニューバーのアイコン →「不具合の報告・改善の依頼…」から送れます（GitHub のアカウントは要りません）。送った内容は [Issues](https://github.com/nexy-apps/pinshelf/issues) に届き、返事や経過もそこに書きます。GitHub のアカウントがあれば、Issues に直接書いてもかまいません。
 

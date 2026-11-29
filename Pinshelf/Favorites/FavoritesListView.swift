@@ -64,7 +64,7 @@ private struct FavoriteShelfRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(entry.title)
                     .lineLimit(1)
-                Text("\(entry.count) 個・\(entry.isVisible ? "出している" : "閉じている")")
+                Text(entry.isVisible ? "\(entry.count) 個・出している" : "\(entry.count) 個・閉じている")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

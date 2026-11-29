@@ -3,22 +3,20 @@ import Testing
 
 @Suite("アプリの版")
 struct AppVersionTests {
-    @Test("1.0.0 より前は β 版として出す")
+    @Test("1.0.0 より前は β 版")
     func beta() {
         #expect(AppVersion.isBeta("0.1.0"))
-        #expect(AppVersion.displayName("0.1.0") == "0.1.0（β 版）")
+        #expect(AppVersion.isBeta("0.10.3"))
     }
 
-    @Test("1.0.0 からは正式版（版だけを出す）")
+    @Test("1.0.0 からは正式版")
     func release() {
         #expect(!AppVersion.isBeta("1.0.0"))
-        #expect(AppVersion.displayName("1.0.0") == "1.0.0")
-        #expect(AppVersion.displayName("2.3") == "2.3")
+        #expect(!AppVersion.isBeta("2.3"))
     }
 
-    @Test("読めない版は、そのまま出す")
+    @Test("読めない版は、β 版として扱わない")
     func unreadable() {
         #expect(!AppVersion.isBeta("—"))
-        #expect(AppVersion.displayName("—") == "—")
     }
 }

@@ -1,7 +1,7 @@
 import PinshelfCore
 import SwiftUI
 
-/// 「一般」のタブ: 起動・メニューバーとクリップボード・アップデートとバージョン
+/// 「一般」のタブ: 言語・起動・メニューバーとクリップボード・アップデートとバージョン
 struct GeneralSettingsView: View {
     let launchAtLogin: LaunchAtLogin
     let updates: AppUpdates
@@ -10,9 +10,32 @@ struct GeneralSettingsView: View {
     private var inboxDestination: InboxDestination = ShelfBehaviorSettings.defaults.inboxDestination
     @AppStorage(ShelfBehaviorSettings.Key.clipboardShortcut)
     private var clipboardShortcut: ClipboardShortcut = ShelfBehaviorSettings.defaults.clipboardShortcut
+    @State private var language = InterfaceLanguage.setting.value
 
     var body: some View {
         SettingsPane {
+            Section("言語") {
+                OptionPicker(
+                    "言語",
+                    info: "Pinshelf の画面の言語です。「自動」なら、Mac の言語（システム設定の「一般」→「言語と地域」のいちばん上の言語）が日本語のときは日本語、それ以外のときは English で出ます。",
+                    selection: $language
+                )
+                // macOS は起動したときに言語を決めるので、開き直すまでは変わらない
+                if Self.needsRelaunch(for: language) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Label("Pinshelf を開き直すと、選んだ言語になります。", systemImage: "arrow.clockwise.circle.fill")
+                            .font(.callout)
+                        Spacer()
+                        Button("開き直す") {
+                            AppRelaunch.relaunch()
+                        }
+                    }
+                }
+            }
+            .onChange(of: language) { _, newValue in
+                InterfaceLanguage.setting.value = newValue
+            }
+
             Section("起動") {
                 Toggle(isOn: Binding(
                     get: { launchAtLogin.isRegistered },
@@ -103,14 +126,20 @@ struct GeneralSettingsView: View {
         updates.refresh()
     }
 
+    /// 選んだ言語が、いま出ている言語と違うか（違えば、開き直すと切り替わる）
+    private static func needsRelaunch(for language: AppLanguage) -> Bool {
+        InterfaceLanguage.next(for: language) != InterfaceLanguage.current
+    }
+
     /// 最後に確かめた日時の説明
-    private static func lastCheckNote(_ date: Date?) -> String {
+    private static func lastCheckNote(_ date: Date?) -> LocalizedStringResource {
         guard let date else { return "まだ確かめていません。" }
         return "最後に確かめた日時：\(date.formatted(date: .abbreviated, time: .shortened))"
     }
 
-    /// 版（1.0.0 より前は「（β 版）」を付ける）
+    /// 版（1.0.0 より前は「（β 版）」を付ける。書き方は Pinshot と同じ「β 版」）
     private static var version: String {
-        AppVersion.displayName(Bundle.main.shortVersion ?? "—")
+        let version = Bundle.main.shortVersion ?? "—"
+        return AppVersion.isBeta(version) ? String(localized: "\(version)（β 版）") : version
     }
 }

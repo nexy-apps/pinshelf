@@ -26,17 +26,17 @@ final class SettingsWindowController {
         let tabs = SettingsTabViewController()
         tabs.tabStyle = .toolbar
         // 一般 → 棚の出し方 → 棚そのもの → 中身 → 例外、の順に並べる
-        tabs.addTabViewItem(makeTab("一般", symbol: "gearshape", view: GeneralSettingsView(launchAtLogin: launchAtLogin, updates: updates)))
-        tabs.addTabViewItem(makeTab("出し方", symbol: "cursorarrow.motionlines", view: TriggerSettingsView()))
-        tabs.addTabViewItem(makeTab("棚", symbol: "rectangle.stack", view: ShelfSettingsView()))
-        tabs.addTabViewItem(makeTab("中身", symbol: "tray.full", view: ContentsSettingsView()))
-        tabs.addTabViewItem(makeTab("除外するアプリ", symbol: "nosign", view: IgnoredAppsSettingsView()))
+        tabs.addTabViewItem(makeTab(String(localized: "一般"), symbol: "gearshape", view: GeneralSettingsView(launchAtLogin: launchAtLogin, updates: updates)))
+        tabs.addTabViewItem(makeTab(String(localized: "出し方"), symbol: "cursorarrow.motionlines", view: TriggerSettingsView()))
+        tabs.addTabViewItem(makeTab(String(localized: "棚"), symbol: "rectangle.stack", view: ShelfSettingsView()))
+        tabs.addTabViewItem(makeTab(String(localized: "中身"), symbol: "tray.full", view: ContentsSettingsView()))
+        tabs.addTabViewItem(makeTab(String(localized: "除外するアプリ"), symbol: "nosign", view: IgnoredAppsSettingsView()))
 
         let window = NSWindow(contentViewController: tabs)
         window.styleMask = [.titled, .closable]
         window.toolbarStyle = .preference
         // 最初のタブの名前を、ウィンドウの名前にする（何もしないと「Untitled」になる）
-        window.title = tabs.tabViewItems.first?.label ?? "設定"
+        window.title = tabs.tabViewItems.first?.label ?? String(localized: "設定")
         window.isReleasedWhenClosed = false
         window.center()
         return window

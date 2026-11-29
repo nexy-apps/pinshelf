@@ -99,8 +99,8 @@ struct IgnoredAppsSettingsView: View {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
-        panel.prompt = "追加"
-        panel.message = "棚を自動では出さないアプリを選んでください"
+        panel.prompt = String(localized: "追加")
+        panel.message = String(localized: "棚を自動では出さないアプリを選んでください")
         guard panel.runModal() == .OK else { return }
         add(panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier })
     }

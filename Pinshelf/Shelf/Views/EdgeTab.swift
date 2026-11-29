@@ -15,11 +15,11 @@ struct EdgeTab: View {
     var isTargeted = false
 
     private var tooltip: String {
-        let contents = count == 0 ? "空" : "\(count) 個"
-        let title = name.map { "\($0)（\(contents)）" } ?? "棚（\(contents)）"
+        let contents = count == 0 ? String(localized: "空") : String(localized: "\(count) 個")
+        let title = name.map { String(localized: "\($0)（\(contents)）") } ?? String(localized: "棚（\(contents)）")
         return count == 0
-            ? "\(title)。ここまで運ぶと開きます"
-            : "\(title)。ポインタを乗せると開きます"
+            ? String(localized: "\(title)。ここまで運ぶと開きます")
+            : String(localized: "\(title)。ポインタを乗せると開きます")
     }
 
     var body: some View {
