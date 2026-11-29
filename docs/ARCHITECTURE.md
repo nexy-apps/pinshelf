@@ -248,11 +248,11 @@ Pinshot と同じ決まりにしている。
 - 日本語が元の言語で、英語の訳を String Catalog（`Pinshelf/Localizable.xcstrings`）に書く。キーは日本語の文そのもの
 - 画面の言語は、起動したときに Pinshelf が決める（`InterfaceLanguage`。`main` の最初）。初めは「自動」で、Mac のいちばん上の言語が日本語なら日本語、ほかは英語。macOS に任せると、「ドイツ語、日本語」のように対応していない言語の次に日本語を置いた人も日本語になるので、決めた言語を、起動したときだけ効く設定（引数のドメイン。`UserDefaults.setVolatileDomain`。保存はしない）に入れる。手元の Mac の設定や起動の引数より優先されることを、試しのアプリで確かめた。起動の引数で `-AppleLanguages` を渡したとき（英語の画面を確かめるときなど）は、それを使う
 - 設定の「一般」→「言語」で、自動・日本語・English を選べる（`AppLanguage`）。選んだ言語は、アプリの設定の `AppleLanguages` に書く（自動なら消す）。macOS のシステム設定でアプリごとに選んだ言語と同じ置き場所なので、どちらで変えても食い違わない。macOS は起動したときに言語を決めるので、選んだ言語がいまの言語と違えば「開き直す」ボタンを出す。開き直すときは、新しい Pinshelf を開いてからいまの Pinshelf を終了し（終了するときに棚を保存する）、新しい Pinshelf は前の Pinshelf が終わるのを待ってから動き始める（`AppRelaunch`。保存し終える前の棚を読まないように。待っている間に終わるときは保存しない）
-- SwiftUI に文字をそのまま書いたところは自動で訳の対象になる。設定の部品（`SettingTitle`・`SettingsNote`・`OptionPicker` など）と選択肢の名前・説明（`SettingsLabels`・`ShelfColor+UI`）は `LocalizedStringResource` で受け渡す。AppKit（メニュー・ポップアップの説明・ウィンドウの題名・ファイルを選ぶ画面）と、`String` を返すところは `String(localized:)` で書く
+- SwiftUI に文字をそのまま書いたところは自動で訳の対象になる。文字を受け取る自前の部品は、引数を `LocalizedStringResource` にする（設定の部品 `SettingTitle`・`SettingsNote`・`OptionPicker`、選択肢の名前と説明 `SettingsLabels`・`ShelfColor+UI`、メニューの項目 `StatusItemController.item(_:)`・`MainMenu` の `addItem(_:)`、設定のタブ `makeTab`）。呼ぶ側で `String(localized:)` を包むと、包み忘れても気づけない（訳す対象として書き出されないので `make l10n-check` にも出ない）ため。棚の名前など訳さない文字は `item(verbatim:)` のように分ける。`String` の性質（ポップアップの説明・副題など）に入れるところと、`String` を返すところだけ `String(localized:)` で書く
 - 「3 個」などの件数は、翻訳表の複数形の書き分けで英語の 1 item / 2 items を分ける。語順が変わる文は、つなぎ合わせずに文ごと訳す（「%@ ほか %lld 個」→「%@ and %lld more」）
 - 画面に依存しない中心のロジック（PinshelfCore）には、画面の言葉を置かない。版の「（β 版）」はアプリの側で付け、クリップボードの画像のファイル名の頭の言葉（「クリップボード」「Clipboard」）はアプリの側で訳して渡す
 - 名前のない棚をお気に入りにしたときの仮の名前は、言語によらない「#1」「#2」…にする（数字だけだと、見出しで名前の横に並ぶ件数と見分けにくいため）。前の版で付いた「棚 1」はそのまま残し、番号を数えるときはどちらも使っている番号として見る
-- 不具合・改善の依頼の報告に付ける設定の一覧は、画面の言語によらず日本語のまま送る（作者が読むため）。選択肢の名前は、訳す前の日本語（`LocalizedStringResource` の `key`）を使う。記録（Logger）も日本語のまま
+- 不具合・改善の依頼の報告に付ける設定の一覧は、画面の言語によらず日本語のまま送る（作者が読むため）。選択肢の名前は、訳す前の日本語（`SettingsOption` の `reportName`。`LocalizedStringResource` の `key`）を使う。記録（Logger）も日本語のまま
 - Xcode の画面でビルドすると、翻訳表に新しい言葉が自動で足されるが、`make build`（xcodebuild）では足されない。言葉を足したり変えたりしたら `make l10n-check` を流し、出てきた言葉を英語の訳と一緒に翻訳表に書き足す
 - 更新の画面の説明は、`scripts/release-changes.md` の「**English:**」の行から後ろを英語の説明として、版の一覧に `xml:lang="ja"`・`xml:lang="en"` の 2 つの説明を載せる（`make-appcast.sh`）。Sparkle が使う人の言語に合うほうを選ぶ
 

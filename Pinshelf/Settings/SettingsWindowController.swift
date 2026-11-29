@@ -26,11 +26,11 @@ final class SettingsWindowController {
         let tabs = SettingsTabViewController()
         tabs.tabStyle = .toolbar
         // 一般 → 棚の出し方 → 棚そのもの → 中身 → 例外、の順に並べる
-        tabs.addTabViewItem(makeTab(String(localized: "一般"), symbol: "gearshape", view: GeneralSettingsView(launchAtLogin: launchAtLogin, updates: updates)))
-        tabs.addTabViewItem(makeTab(String(localized: "出し方"), symbol: "cursorarrow.motionlines", view: TriggerSettingsView()))
-        tabs.addTabViewItem(makeTab(String(localized: "棚"), symbol: "rectangle.stack", view: ShelfSettingsView()))
-        tabs.addTabViewItem(makeTab(String(localized: "中身"), symbol: "tray.full", view: ContentsSettingsView()))
-        tabs.addTabViewItem(makeTab(String(localized: "除外するアプリ"), symbol: "nosign", view: IgnoredAppsSettingsView()))
+        tabs.addTabViewItem(makeTab("一般", symbol: "gearshape", view: GeneralSettingsView(launchAtLogin: launchAtLogin, updates: updates)))
+        tabs.addTabViewItem(makeTab("出し方", symbol: "cursorarrow.motionlines", view: TriggerSettingsView()))
+        tabs.addTabViewItem(makeTab("棚", symbol: "rectangle.stack", view: ShelfSettingsView()))
+        tabs.addTabViewItem(makeTab("中身", symbol: "tray.full", view: ContentsSettingsView()))
+        tabs.addTabViewItem(makeTab("除外するアプリ", symbol: "nosign", view: IgnoredAppsSettingsView()))
 
         let window = NSWindow(contentViewController: tabs)
         window.styleMask = [.titled, .closable]
@@ -42,7 +42,8 @@ final class SettingsWindowController {
         return window
     }
 
-    private func makeTab<Content: View>(_ label: String, symbol: String, view: Content) -> NSTabViewItem {
+    private func makeTab<Content: View>(_ title: LocalizedStringResource, symbol: String, view: Content) -> NSTabViewItem {
+        let label = String(localized: title)
         let controller = NSHostingController(rootView: view)
         controller.title = label
         // タブごとの中身の大きさに合わせて、ウィンドウの大きさを変える

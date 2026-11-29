@@ -73,14 +73,14 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
         menu.removeAllItems()
         // 自動で見つけた新しい版は、いちばん上で知らせる（選ぶと、更新の画面が出る）
         if let version = updates.pendingVersion {
-            let update = item(String(localized: "新しいバージョン \(version) があります…"), action: #selector(checkForUpdates))
+            let update = item("新しいバージョン \(version) があります…", action: #selector(checkForUpdates))
             update.image = NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: nil)
             menu.addItem(update)
             menu.addItem(.separator())
         }
-        menu.addItem(item(String(localized: "新しい棚を開く"), action: #selector(newShelf)))
-        menu.addItem(item(String(localized: "画面の端の棚を開く"), action: #selector(openEdgeShelf)))
-        let paste = item(String(localized: "クリップボードから棚へ"), action: #selector(addFromClipboard))
+        menu.addItem(item("新しい棚を開く", action: #selector(newShelf)))
+        menu.addItem(item("画面の端の棚を開く", action: #selector(openEdgeShelf)))
+        let paste = item("クリップボードから棚へ", action: #selector(addFromClipboard))
         let shortcut = ShelfBehaviorSettings(defaults: .standard).clipboardShortcut
         if shortcut != .off {
             paste.keyEquivalent = "v"
@@ -89,7 +89,7 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
         paste.isEnabled = ClipboardImporter.hasContents()
         menu.addItem(paste)
         menu.addItem(makeRecentShelvesItem())
-        menu.addItem(item(String(localized: "お気に入り一覧…"), action: #selector(openFavorites)))
+        menu.addItem(item("お気に入り一覧…", action: #selector(openFavorites)))
 
         let favorites = favoriteShelves?() ?? []
         if !favorites.isEmpty {
@@ -106,24 +106,30 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
         }
 
         menu.addItem(.separator())
-        menu.addItem(item(String(localized: "設定…"), action: #selector(openSettings), key: ","))
+        menu.addItem(item("設定…", action: #selector(openSettings), key: ","))
         // 更新の機能を使えるビルドだけ（公開鍵の入っていないビルドでは出さない）
         if updates.isAvailable {
-            let check = item(String(localized: "アップデートを確認…"), action: #selector(checkForUpdates))
+            let check = item("アップデートを確認…", action: #selector(checkForUpdates))
             // 裏で確かめている途中・ダウンロードの途中は選べない
             check.isEnabled = updates.canCheck
             menu.addItem(check)
         }
         // 不具合の報告・改善の依頼（中継の URL の入ったビルドだけ）
         if onReportFeedback != nil {
-            menu.addItem(item(String(localized: "不具合の報告・改善の依頼…"), action: #selector(reportFeedback)))
+            menu.addItem(item("不具合の報告・改善の依頼…", action: #selector(reportFeedback)))
         }
         menu.addItem(.separator())
         let quit = NSMenuItem(title: String(localized: "Pinshelf を終了"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
     }
 
-    private func item(_ title: String, action: Selector, key: String = "") -> NSMenuItem {
+    /// メニューの項目（文字は、いまの言語に訳して出す）
+    private func item(_ title: LocalizedStringResource, action: Selector, key: String = "") -> NSMenuItem {
+        item(verbatim: String(localized: title), action: action, key: key)
+    }
+
+    /// メニューの項目（文字は訳さず、そのまま出す。棚の名前など）
+    private func item(verbatim title: String, action: Selector, key: String = "") -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
         item.target = self
         return item
@@ -131,7 +137,7 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
 
     /// 棚 1 つの項目（色の丸と名前。選んだときに、どの棚かが分かるよう棚の ID を持たせる）
     private func shelfItem(_ title: String, color: ShelfColor, id: UUID, action: Selector) -> NSMenuItem {
-        let item = item(title, action: action)
+        let item = item(verbatim: title, action: action)
         item.image = color.menuImage
         item.representedObject = id
         return item
@@ -178,7 +184,7 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
             submenu.addItem(shelfItem)
         }
         submenu.addItem(.separator())
-        submenu.addItem(item(String(localized: "履歴を消す"), action: #selector(clearRecentShelves)))
+        submenu.addItem(item("履歴を消す", action: #selector(clearRecentShelves)))
         parent.submenu = submenu
         return parent
     }

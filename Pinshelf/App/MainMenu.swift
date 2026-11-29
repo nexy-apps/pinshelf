@@ -25,29 +25,29 @@ final class MainMenu: NSObject {
     /// アプリのメニュー（名前は macOS がアプリの名前に置き換える）
     private func appMenu() -> NSMenu {
         let menu = NSMenu()
-        menu.addItem(withTitle: String(localized: "設定…"), action: #selector(openSettings(_:)), keyEquivalent: ",").target = self
+        menu.addItem("設定…", action: #selector(openSettings(_:)), keyEquivalent: ",").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: String(localized: "Pinshelf を終了"), action: #selector(quit(_:)), keyEquivalent: "q").target = self
+        menu.addItem("Pinshelf を終了", action: #selector(quit(_:)), keyEquivalent: "q").target = self
         return menu
     }
 
     /// 編集（文字の欄に、応答の連鎖で届ける）
     private func editMenu() -> NSMenu {
         let menu = NSMenu(title: String(localized: "編集"))
-        menu.addItem(withTitle: String(localized: "取り消す"), action: Selector(("undo:")), keyEquivalent: "z")
-        menu.addItem(withTitle: String(localized: "やり直す"), action: Selector(("redo:")), keyEquivalent: "z").keyEquivalentModifierMask = [.command, .shift]
+        menu.addItem("取り消す", action: Selector(("undo:")), keyEquivalent: "z")
+        menu.addItem("やり直す", action: Selector(("redo:")), keyEquivalent: "z").keyEquivalentModifierMask = [.command, .shift]
         menu.addItem(.separator())
-        menu.addItem(withTitle: String(localized: "カット"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        menu.addItem(withTitle: String(localized: "コピー"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        menu.addItem(withTitle: String(localized: "ペースト"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        menu.addItem(withTitle: String(localized: "すべてを選択"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        menu.addItem("カット", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        menu.addItem("コピー", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        menu.addItem("ペースト", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        menu.addItem("すべてを選択", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         return menu
     }
 
     /// ウインドウ（設定のウインドウを ⌘W で閉じる。閉じるボタンのない棚では効かない）
     private func windowMenu() -> NSMenu {
         let menu = NSMenu(title: String(localized: "ウインドウ"))
-        menu.addItem(withTitle: String(localized: "ウインドウを閉じる"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        menu.addItem("ウインドウを閉じる", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         return menu
     }
 
@@ -71,5 +71,13 @@ final class MainMenu: NSObject {
             return
         }
         NSApp.terminate(sender)
+    }
+}
+
+private extension NSMenu {
+    /// 項目を足す（文字は、いまの言語に訳して出す。引数を LocalizedStringResource にして、訳す対象として書き出されるようにする）
+    @discardableResult
+    func addItem(_ title: LocalizedStringResource, action: Selector?, keyEquivalent: String) -> NSMenuItem {
+        addItem(withTitle: String(localized: title), action: action, keyEquivalent: keyEquivalent)
     }
 }
