@@ -26,7 +26,7 @@ settings:
 packages:
   FeedbackKit:
     url: https://github.com/nexy-apps/feedback-kit-swift.git
-    exactVersion: 0.1.4
+    exactVersion: 0.1.5
 
 targets:
   # 画面に依存しない中心のロジック（`swift test` でも同じソースを使う）。

@@ -64,6 +64,10 @@ XCODEBUILD_FLAGS ?=
 
 XCODEBUILD := xcodebuild -project Pinshelf.xcodeproj -scheme Pinshelf -sdk macosx \
 	-derivedDataPath $(DERIVED_DATA) $(XCODEBUILD_FLAGS)
+# 開発用の証明書で署名するときに、xcodebuild に渡す引数。
+# 外の部品の中にも署名するもの（FeedbackKit の翻訳表の入れ物 FeedbackKit_FeedbackKit.bundle）があり、部品の設定は「自動で署名」のため、
+# 証明書だけを渡すと開発チームを求めて止まる。手動の署名も一緒に渡し、アプリと同じ証明書で署名させる（Pinshelf のターゲットはもともと手動）
+DEV_SIGN_FLAGS = CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(DEV_SIGN)"
 
 # 更新の仕組み（Sparkle）。公式の配布物を取り寄せて Vendor/Sparkle に置く（リポジトリには入れない）。
 # 版を上げるときは、SPARKLE_VERSION と SPARKLE_SHA256（配布物 Sparkle-版.tar.xz の SHA-256）を一緒に変える
@@ -131,7 +135,7 @@ endif
 
 # 開発用（Debug）にビルドする（ID は app.nexy.Pinshelf.dev・画面の名前は Pinshelf Dev・開発用の証明書）
 build: generate dev-signing
-	$(XCODEBUILD) -configuration Debug CODE_SIGN_IDENTITY="$(DEV_SIGN)" build
+	$(XCODEBUILD) -configuration Debug $(DEV_SIGN_FLAGS) build
 	@$(call check_dev_signed,$(APP))
 
 # 配る版の設定（Release）でビルドする。Intel と Apple Silicon の両方で動く形にする。
@@ -255,7 +259,7 @@ install: install-build stop
 	@echo "$(DEV_APP) に入れました。アプリケーションフォルダから Pinshelf Dev を開いてください。"
 
 install-build: generate dev-signing
-	$(XCODEBUILD) -configuration Install ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY="$(DEV_SIGN)" build
+	$(XCODEBUILD) -configuration Install ONLY_ACTIVE_ARCH=NO $(DEV_SIGN_FLAGS) build
 	@$(call check_dev_signed,$(INSTALL_BUILT_APP))
 
 # アプリケーションフォルダから Pinshelf Dev を消す（make run・make install のどちらで入れたものも。設定と棚の中身は残る）
