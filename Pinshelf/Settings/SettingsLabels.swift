@@ -3,8 +3,7 @@ import SwiftUI
 
 // MARK: - 設定の表示名
 //
-// 画面には、いまの言語に訳した言葉を出す。不具合・改善の依頼の報告には、訳す前の日本語（String Catalog のキー）を使う
-// （報告の中身は日本語のまま。Pin シリーズの決まり 16 の節）
+// 画面には、いまの言語に訳した言葉を出す。不具合・改善の依頼の報告には、訳す前の日本語を使う（SettingsOption の reportName）
 
 extension InboxDestination {
     var title: LocalizedStringResource {

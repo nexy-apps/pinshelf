@@ -105,10 +105,10 @@ private struct ShelfSizeEditor: View {
     var body: some View {
         LabeledContent {
             HStack(spacing: 6) {
-                dimensionField(String(localized: "幅"), value: $width, range: Double(ShelfSizing.minimumSize.width)...Double(ShelfSizing.maximumSize.width))
+                dimensionField("幅", value: $width, range: Double(ShelfSizing.minimumSize.width)...Double(ShelfSizing.maximumSize.width))
                 Text("×")
                     .foregroundStyle(.secondary)
-                dimensionField(String(localized: "高さ"), value: $height, range: Double(ShelfSizing.minimumSize.height)...Double(ShelfSizing.maximumSize.height))
+                dimensionField("高さ", value: $height, range: Double(ShelfSizing.minimumSize.height)...Double(ShelfSizing.maximumSize.height))
                 Text("pt")
                     .foregroundStyle(.secondary)
             }
@@ -118,7 +118,8 @@ private struct ShelfSizeEditor: View {
     }
 
     /// 数字の欄と、10 ずつ増やす・減らすボタン
-    private func dimensionField(_ label: String, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
+    private func dimensionField(_ title: LocalizedStringResource, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
+        let label = String(localized: title)
         // 範囲の外の値を入れたら、範囲に収める
         let clamped = Binding<Double>(
             get: { min(max(value.wrappedValue, range.lowerBound), range.upperBound) },

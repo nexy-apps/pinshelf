@@ -123,12 +123,12 @@ make_plist() {
 }
 
 # 配る版と同じ設定（Release）で、試験用の ID のアプリをビルドする（速くするため、この Mac の CPU 向けだけ）
-# 証明書を渡すときは手動の署名も渡す（外の部品の翻訳表の入れ物が「自動で署名」の設定で、証明書だけだと開発チームを求めて止まるため。Makefile の DEV_SIGN_FLAGS と同じ）
+# 手動の署名（CODE_SIGN_STYLE=Manual）は、make が引数で渡す（Makefile の DEV_SIGN_FLAGS のコメント）
 build_app() {
   local plist="$1"
   shift
   if ! xcodebuild -project Pinshelf.xcodeproj -scheme Pinshelf -sdk macosx -configuration Release \
-    -derivedDataPath "${WORK}/DerivedData" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="${SIGN_IDENTITY}" ARCHS="$(uname -m)" \
+    -derivedDataPath "${WORK}/DerivedData" CODE_SIGN_IDENTITY="${SIGN_IDENTITY}" ARCHS="$(uname -m)" \
     PRODUCT_BUNDLE_IDENTIFIER="${TEST_ID}" INFOPLIST_FILE="${plist}" "$@" build >"${WORK}/build.log" 2>&1; then
     tail -30 "${WORK}/build.log"
     echo "ビルドできませんでした（記録: ${WORK}/build.log）" >&2

@@ -66,7 +66,8 @@ XCODEBUILD := xcodebuild -project Pinshelf.xcodeproj -scheme Pinshelf -sdk macos
 	-derivedDataPath $(DERIVED_DATA) $(XCODEBUILD_FLAGS)
 # 開発用の証明書で署名するときに、xcodebuild に渡す引数。
 # 外の部品の中にも署名するもの（FeedbackKit の翻訳表の入れ物 FeedbackKit_FeedbackKit.bundle）があり、部品の設定は「自動で署名」のため、
-# 証明書だけを渡すと開発チームを求めて止まる。手動の署名も一緒に渡し、アプリと同じ証明書で署名させる（Pinshelf のターゲットはもともと手動）
+# 証明書だけを渡すと開発チームを求めて止まる。手動の署名も一緒に渡し、アプリと同じ証明書で署名させる（Pinshelf のターゲットはもともと手動）。
+# 更新の試験（update-test.sh）にも、引数で CODE_SIGN_STYLE=Manual を渡す
 DEV_SIGN_FLAGS = CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(DEV_SIGN)"
 
 # 更新の仕組み（Sparkle）。公式の配布物を取り寄せて Vendor/Sparkle に置く（リポジトリには入れない）。
@@ -210,7 +211,7 @@ publish-in-vault:
 # 更新を、手元で通しで試す（docs/TESTING.md の「更新を通しで試す」）。
 # ふだんの Pinshelf とは別の ID の試験用アプリを 2 つの版で作り、新しい版を手元のサーバーから配る（止めるときは control + C）
 update-test: generate dev-signing
-	SIGN_IDENTITY="$(DEV_SIGN)" UPDATE_TEST_PORT="$(UPDATE_TEST_PORT)" ./scripts/update-test.sh $(XCODEBUILD_FLAGS)
+	SIGN_IDENTITY="$(DEV_SIGN)" UPDATE_TEST_PORT="$(UPDATE_TEST_PORT)" ./scripts/update-test.sh CODE_SIGN_STYLE=Manual $(XCODEBUILD_FLAGS)
 
 # 更新の試験のあいだの macOS の記録を、build/update-test/system.log に書き出す
 # （確認の画面が出たかの裏取りと、うまくいかないときの手がかりに使う）。
@@ -278,11 +279,14 @@ test:
 
 # 画面の言葉の訳の抜けを確かめる（開発用にビルドしてから、翻訳表 Pinshelf/Localizable.xcstrings と比べる）。
 # 言葉を足したり変えたりしたら流す。make build（xcodebuild）では翻訳表に言葉が自動で足されないので、出てきた言葉を英語の訳と一緒に書き足す
-L10N_TOOL_DIR := $(DERIVED_DATA)/l10n-tool
-l10n-check: build
-	mkdir -p $(L10N_TOOL_DIR)
-	swiftc -O -module-cache-path $(L10N_TOOL_DIR)/cache scripts/check-localizations.swift -o $(L10N_TOOL_DIR)/check-localizations
-	$(L10N_TOOL_DIR)/check-localizations $(DERIVED_DATA)/Build/Intermediates.noindex/Pinshelf.build/Debug/Pinshelf.build/Objects-normal/* Pinshelf/Localizable.xcstrings
+L10N_TOOL := $(DERIVED_DATA)/l10n-tool/check-localizations
+l10n-check: build $(L10N_TOOL)
+	$(L10N_TOOL) $(DERIVED_DATA)/Build/Intermediates.noindex/Pinshelf.build/Debug/Pinshelf.build/Objects-normal/* Pinshelf/Localizable.xcstrings
+
+# 訳の抜けを確かめる道具（スクリプトが変わったときだけ、ビルドし直す）
+$(L10N_TOOL): scripts/check-localizations.swift
+	mkdir -p $(@D)
+	swiftc -module-cache-path $(@D)/cache $< -o $@
 
 # 最初に 1 回だけ流す: GitHub に送る前（push の前）に自動テストを流す git hooks（.githooks/pre-push）を有効にする
 setup:
