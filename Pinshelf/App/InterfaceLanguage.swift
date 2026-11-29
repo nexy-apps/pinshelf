@@ -29,6 +29,12 @@ enum InterfaceLanguage {
         language.interfaceLanguage(systemLanguages: systemLanguages)
     }
 
+    /// 言語を指定して、画面の言葉を引く（いまの画面の言語によらない）。
+    /// 言語を選んだあとの「開き直す」の案内を、選んだ言語で出すために使う（いまの言語が読めない人でも分かるように）
+    static func localized(_ key: String.LocalizationValue, in language: String) -> String {
+        String(localized: LocalizedStringResource(key, locale: Locale(identifier: language)))
+    }
+
     /// 起動したときに、画面の言語を決める（main の最初に呼ぶ）
     static func apply() {
         // 起動の引数で言語を指定したとき（-AppleLanguages "(en)" で英語の画面を確かめるときなど）は、そちらを使う
