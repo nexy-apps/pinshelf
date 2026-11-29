@@ -20,13 +20,18 @@ struct GeneralSettingsView: View {
                     info: "Pinshelf の画面の言語です。「自動」なら、Mac の言語（システム設定の「一般」→「言語と地域」のいちばん上の言語）が日本語のときは日本語、それ以外のときは English で出ます。",
                     selection: $language
                 )
-                // macOS は起動したときに言語を決めるので、開き直すまでは変わらない
-                if Self.needsRelaunch(for: language) {
+                // 画面の言語は起動したときに決めるので、開き直すまでは変わらない。
+                // 案内は、選んだ言語（開き直したあとの言語）で出す（いまの言語が読めない人でも分かるように）
+                let next = InterfaceLanguage.next(for: language)
+                if next != InterfaceLanguage.current {
                     HStack(alignment: .firstTextBaseline) {
-                        Label("Pinshelf を開き直すと、選んだ言語になります。", systemImage: "arrow.clockwise.circle.fill")
-                            .font(.callout)
+                        Label(
+                            InterfaceLanguage.localized("Pinshelf を開き直すと、選んだ言語になります。", in: next),
+                            systemImage: "arrow.clockwise.circle.fill"
+                        )
+                        .font(.callout)
                         Spacer()
-                        Button("開き直す") {
+                        Button(InterfaceLanguage.localized("開き直す", in: next)) {
                             AppRelaunch.relaunch()
                         }
                     }
@@ -124,11 +129,6 @@ struct GeneralSettingsView: View {
     private func refreshSystemState() {
         launchAtLogin.refresh()
         updates.refresh()
-    }
-
-    /// 選んだ言語が、いま出ている言語と違うか（違えば、開き直すと切り替わる）
-    private static func needsRelaunch(for language: AppLanguage) -> Bool {
-        InterfaceLanguage.next(for: language) != InterfaceLanguage.current
     }
 
     /// 最後に確かめた日時の説明
