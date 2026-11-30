@@ -187,10 +187,10 @@ extension ShelfController {
                 guard let self else { return false }
                 return condition(self)
             },
-            // Quick Look で見ている間・名前を入力している間・大きさを変えている間は、離れても何もしない
+            // Quick Look で見ている間・名前やメモを入力している間・大きさを変えている間は、離れても何もしない
             defersFolding: { [weak self] in
                 guard let self else { return false }
-                return self.previewSource.isShowing || self.state.isRenaming || self.state.isResizing
+                return self.previewSource.isShowing || self.state.editing != nil || self.state.isResizing
             },
             onLeave: { [weak self] in
                 guard let self else { return }

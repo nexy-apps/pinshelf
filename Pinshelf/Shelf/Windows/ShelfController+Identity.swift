@@ -6,19 +6,19 @@ import SwiftUI
 extension ShelfController {
     // MARK: - 名前・色・お気に入り
 
-    /// 名前を変え始める（見出しで直接入力する）
-    func beginRename() {
+    /// 名前・メモを入力し始める（見出し・見出しの下で直接入力する）
+    func beginEditing(_ entry: ShelfState.TextEntry) {
         if state.isFolded {
             unfold(waitForEntry: true)
         }
-        state.isRenaming = true
+        state.editing = entry
         // 文字を打てるよう、棚をキーウィンドウにする（前面のアプリは変えない）
         panel.makeKey()
     }
 
     func rename(to name: String) {
         state.name = ShelfNaming.normalized(name)
-        state.isRenaming = false
+        state.editing = nil
         onStateChange?()
     }
 
@@ -41,11 +41,53 @@ extension ShelfController {
         setFavorite(!state.isFavorite)
     }
 
-    /// 保存しておいた名前・色・お気に入りを戻す
-    func applyIdentity(name: String?, color: ShelfColor, isFavorite: Bool) {
-        state.name = name
-        state.color = color
-        state.isFavorite = isFavorite
+    /// 一覧・知らせに出す名前（なければ件数）
+    var title: String {
+        state.name ?? model.countLabel
+    }
+
+    // MARK: - メモ
+
+    /// メモを決める（空なら消す）
+    func setNote(_ note: String) {
+        state.note = ShelfNaming.normalized(note)
+        state.editing = nil
+        onStateChange?()
+    }
+
+    // MARK: - 期限
+
+    /// 期限を決める・なくす（nil でなくす）
+    func setExpiry(_ option: ShelfExpiryOption?) {
+        state.expiry = option.map { ShelfExpiry(option: $0) }
+        onStateChange?()
+    }
+
+    /// 期限が来ていれば、ロックしていないものを外し、期限をなくす
+    /// - Returns: 外したもの（外す前の棚の形。最近閉じた棚に入れるため）。期限が来ていなければ nil
+    func expireIfNeeded(at date: Date = .now) -> StoredShelfWindow? {
+        guard let expiry = state.expiry, expiry.isExpired(at: date) else { return nil }
+        state.expiry = nil
+        let ids = model.shelf.idsRemovedOnExpiry
+        guard !ids.isEmpty else {
+            // 外すものがない（すべてロックしている）: 期限がなくなったことだけ保存する
+            onStateChange?()
+            return nil
+        }
+        var removed = archive()
+        removed.shelf.items.removeAll { !ids.contains($0.id) }
+        // 外したものは ⌘Z で戻せる（棚を閉じるまで）。中身が変わったので、期限をなくしたことも一緒に保存される
+        model.removeItems(withIDs: ids)
+        return removed
+    }
+
+    /// 保存しておいた名前・色・お気に入り・メモ・期限を戻す
+    func applyIdentity(from stored: StoredShelfWindow) {
+        state.name = stored.name
+        state.color = stored.color
+        state.isFavorite = stored.isFavorite
+        state.note = stored.note
+        state.expiry = stored.expiry
     }
 
     // MARK: - 保存
@@ -69,6 +111,8 @@ extension ShelfController {
         stored.isEdgeShelf = state.isEdgeShelf
         stored.dockedSize = state.dockedSize
         stored.keepsOpen = state.keepsOpen
+        stored.note = state.note
+        stored.expiry = state.expiry
         return stored
     }
 }

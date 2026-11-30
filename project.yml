@@ -98,6 +98,25 @@ targets:
         SUScheduledCheckInterval: 3600
         # サンドボックスの中からは自分を入れ替えられないので、Sparkle の入れ替え役（XPC サービス）に任せる
         SUEnableInstallerLauncherService: true
+        # サービスのメニュー（Finder などの右クリック →「サービス」）から棚に入れる（受け口は Pinshelf/App/ServiceProvider.swift）。
+        # 項目名の英語は Pinshelf/en.lproj/ServicesMenu.strings。ファイル（Finder）・テキスト・リンクを受け取る。
+        # NSRequiredContext を付けて、利用者が設定で有効にしなくても出るようにする
+        NSServices:
+          - <<: &service
+              NSPortName: $(PRODUCT_NAME)
+              NSSendFileTypes:
+                - public.item
+              NSSendTypes:
+                - public.utf8-plain-text
+                - public.url
+              NSRequiredContext: {}
+            NSMenuItem:
+              default: Pinshelf の棚に入れる…
+            NSMessage: addToShelf
+          - <<: *service
+            NSMenuItem:
+              default: Pinshelf の新しい棚に入れる
+            NSMessage: addToNewShelf
         # 不具合の報告・改善の依頼の中継の URL（下の settings の PINSHELF_FEEDBACK_ENDPOINT。空のビルドでは、メニューに項目を出さない）
         NexyFeedbackEndpoint: $(PINSHELF_FEEDBACK_ENDPOINT)
         # 開発のビルドで、手元で動かした中継（http://127.0.0.1:8787）に送れるようにする（手元の通信だけを許す）

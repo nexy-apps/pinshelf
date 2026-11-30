@@ -75,6 +75,10 @@ public struct StoredShelfWindow: Codable, Equatable, Sendable {
     public var dockedSize: CGSize?
     /// 画面の端で開いたままにするか（見出しのピン。nil なら、新しい棚のはじめの状態の設定に従う）
     public var keepsOpen: Bool?
+    /// 棚のひとことメモ（見出しの下・お気に入り一覧に出す）
+    public var note: String?
+    /// 棚の期限（期限が来たら、ロックしていないものを外す）
+    public var expiry: ShelfExpiry?
 
     public init(
         id: UUID,
@@ -88,7 +92,9 @@ public struct StoredShelfWindow: Codable, Equatable, Sendable {
         isHidden: Bool = false,
         isEdgeShelf: Bool = false,
         dockedSize: CGSize? = nil,
-        keepsOpen: Bool? = nil
+        keepsOpen: Bool? = nil,
+        note: String? = nil,
+        expiry: ShelfExpiry? = nil
     ) {
         self.id = id
         self.frame = frame
@@ -102,11 +108,13 @@ public struct StoredShelfWindow: Codable, Equatable, Sendable {
         self.isEdgeShelf = isEdgeShelf
         self.dockedSize = dockedSize
         self.keepsOpen = keepsOpen
+        self.note = note
+        self.expiry = expiry
     }
 
     private enum CodingKeys: String, CodingKey {
         // お気に入りの保存のキーは、ピン留めと呼んでいたころのまま（前に保存したファイルも読めるように）
-        case id, frame, shelf, dockedEdge, dockedCenterY, name, color, isFavorite = "isPinned", isHidden, isEdgeShelf, dockedSize, keepsOpen
+        case id, frame, shelf, dockedEdge, dockedCenterY, name, color, isFavorite = "isPinned", isHidden, isEdgeShelf, dockedSize, keepsOpen, note, expiry
     }
 
     // 画面端にしまう機能を足す前に保存したファイルも読めるよう、なければ浮いた棚にする
@@ -128,6 +136,9 @@ public struct StoredShelfWindow: Codable, Equatable, Sendable {
         dockedSize = try container.decodeIfPresent(CGSize.self, forKey: .dockedSize)
         // 棚ごとに開いたままにできるようにする前に保存したファイルでは、ない
         keepsOpen = try container.decodeIfPresent(Bool.self, forKey: .keepsOpen)
+        // メモ・期限を足す前に保存したファイルでは、ない（期限は読めなければ、なしにする）
+        note = try container.decodeIfPresent(String.self, forKey: .note)
+        expiry = try? container.decodeIfPresent(ShelfExpiry.self, forKey: .expiry)
     }
 }
 

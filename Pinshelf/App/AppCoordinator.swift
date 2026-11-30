@@ -33,6 +33,10 @@ final class AppCoordinator {
     private var defaultsObserver: (any NSObjectProtocol)?
     /// クリップボードから入れた画像の片付け（棚が変わったら、少し待ってから行う）
     private var clipboardCleanUp: Task<Void, Never>?
+    /// 棚の期限を確かめるタイマー
+    var expiryTimer: Timer?
+    /// サービスのメニューから入れるときに、入れる棚を選ぶメニュー
+    let shelfPicker = ShelfPickerMenu()
 
     /// 今のドラッグで使っている設定（ドラッグを始めたときに読み直す）
     var settings = TriggerSettings.defaults
@@ -62,6 +66,9 @@ final class AppCoordinator {
             self?.shelves.filter { $0.state.isDocked && !$0.isHidden } ?? []
         }
         restoreShelves()
+        // 止めている間に期限が来た棚を片付け、期限のある棚があれば、そのあとも 1 分ごとに確かめる
+        expireShelves()
+        updateExpiryTimer()
         cleanUpClipboardFiles()
         // 前に起動したときの、Quick Look 用の一時ファイルを消す
         ShelfPreviewSource.removeTemporaryFiles()
@@ -80,7 +87,7 @@ final class AppCoordinator {
             self?.makeSnapshot() ?? ShelfSnapshot()
         }
         favoritesList.load = { [weak self] in self?.favoriteShelfEntries() ?? [] }
-        favoritesList.onShow = { [weak self] id in self?.showFavoriteShelf(id: id) }
+        favoritesList.onShow = { [weak self] id in self?.showShelf(id: id) }
         favoritesList.onRemove = { [weak self] id in self?.removeFavorite(id: id) }
 
         dragMonitor.onDragBegan = { [weak self] location, window in
@@ -97,6 +104,8 @@ final class AppCoordinator {
 
     func stop() {
         dragMonitor.stop()
+        expiryTimer?.invalidate()
+        expiryTimer = nil
         persistence.saveNow()
         ShelfPreviewSource.removeTemporaryFiles()
     }
@@ -153,6 +162,7 @@ final class AppCoordinator {
     /// 棚が変わった（閉じた・名前や色・お気に入り・隠した・中身が変わった）。保存して、お気に入り一覧を読み直す
     func shelvesDidChange() {
         persistence.scheduleSave()
+        updateExpiryTimer()
         favoritesList.reload()
         scheduleClipboardCleanUp()
     }

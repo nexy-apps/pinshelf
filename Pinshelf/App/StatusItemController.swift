@@ -97,7 +97,9 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
             menu.addItem(.sectionHeader(title: String(localized: "お気に入りの棚")))
             for entry in favorites {
                 let shelfItem = self.shelfItem(entry.title, color: entry.color, id: entry.id, action: #selector(selectFavoriteShelf(_:)))
-                shelfItem.subtitle = String(localized: "\(entry.count) 個")
+                // 名前の下に、件数と棚のメモを小さく出す
+                let count = String(localized: "\(entry.count) 個")
+                shelfItem.subtitle = entry.note.map { String(localized: "\(count)・\($0)") } ?? count
                 shelfItem.state = entry.isVisible ? .on : .off
                 shelfItem.toolTip = entry.isVisible ? String(localized: "出している棚を前に出す") : String(localized: "閉じている棚を出す")
                 menu.addItem(shelfItem)

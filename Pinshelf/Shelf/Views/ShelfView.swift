@@ -12,7 +12,13 @@ struct ShelfActions {
     let fold: @MainActor () -> Void
     let beginRename: @MainActor () -> Void
     let commitRename: @MainActor (String) -> Void
-    let cancelRename: @MainActor () -> Void
+    /// メモを書き始める・決める（空なら消す）
+    let beginEditNote: @MainActor () -> Void
+    let commitNote: @MainActor (String) -> Void
+    /// 名前・メモの入力をやめる
+    let cancelEditing: @MainActor () -> Void
+    /// 期限を決める・なくす（nil でなくす）
+    let setExpiry: @MainActor (ShelfExpiryOption?) -> Void
     let setColor: @MainActor (ShelfColor) -> Void
     let toggleFavorite: @MainActor () -> Void
     /// 画面の端で開いたままにする・しない（見出しのピン）
@@ -110,8 +116,13 @@ struct ShelfView: View {
     private var shelf: some View {
         VStack(spacing: 0) {
             ShelfHeader(model: model, state: state, actions: actions)
+            // メモ・期限があるときだけ、見出しの下に 1 行出す
+            if state.showsInfoBar {
+                ShelfInfoBar(state: state, actions: actions)
+            }
             ShelfItemsView(model: model, shelfWidth: state.size.width)
         }
+
         .background(.regularMaterial, in: .rect(cornerRadius: 16))
         .overlay(
             RoundedRectangle(cornerRadius: 16)

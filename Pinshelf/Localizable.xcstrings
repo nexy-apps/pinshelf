@@ -51,6 +51,16 @@
         }
       }
     },
+    "%@・閉じている" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Closed"
+          }
+        }
+      }
+    },
     "%@（%@）" : {
       "localizations" : {
         "en" : {
@@ -67,6 +77,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (beta)"
+          }
+        }
+      }
+    },
+    "%@（ダブルクリックで書き直す）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (double-click to edit)"
           }
         }
       }
@@ -173,6 +193,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checks GitHub for a new version once an hour. When one is found, a down-arrow badge appears at the bottom right of the menu bar icon, and you can update from the top of the menu (nothing pops up on screen). Even when off, you can check anytime with “Check for Updates…” in the menu."
+          }
+        }
+      }
+    },
+    "1 週間後" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In 1 Week"
+          }
+        }
+      }
+    },
+    "3 日後" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In 3 Days"
           }
         }
       }
@@ -307,6 +347,16 @@
         }
       }
     },
+    "— %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— %@"
+          }
+        }
+      }
+    },
     "⇧ Shift" : {
       "localizations" : {
         "en" : {
@@ -383,6 +433,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drag while holding ⌥"
+          }
+        }
+      }
+    },
+    "あと %lld 分で片付け" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clears in %lld min"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clears in %lld min"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "あと %lld 日で片付け" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clears in %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clears in %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "あと %lld 時間で片付け" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clears in %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clears in %lld hours"
+                }
+              }
+            }
           }
         }
       }
@@ -557,6 +673,16 @@
         }
       }
     },
+    "しない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never"
+          }
+        }
+      }
+    },
     "すべての棚" : {
       "localizations" : {
         "en" : {
@@ -663,6 +789,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A stack shows as one item and can be taken out all at once. Right-click on the shelf to split a stack or to stack items later."
+          }
+        }
+      }
+    },
+    "まもなく片付け" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clearing soon"
           }
         }
       }
@@ -937,6 +1073,16 @@
         }
       }
     },
+    "ダブルクリックで名前を変える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-click to rename"
+          }
+        }
+      }
+    },
     "ダブルクリック・⌘O" : {
       "localizations" : {
         "en" : {
@@ -1083,6 +1229,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Which shelf to use when you drop onto the Pinshelf icon in the menu bar or use “Add from Clipboard”. You can drop files, text, and links onto the icon (items dragged from a shelf are moved; hold ⌥ to copy)."
+          }
+        }
+      }
+    },
+    "メモを書く…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Note…"
+          }
+        }
+      }
+    },
+    "メモを消す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Note"
+          }
+        }
+      }
+    },
+    "メモを直す…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Note…"
+          }
+        }
+      }
+    },
+    "メモ（例: 金曜までに送る）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note (e.g. Send by Friday)"
           }
         }
       }
@@ -1243,6 +1429,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Closes an edge shelf when taking out or removing items leaves it with nothing, including shelves kept open with the header’s pin. When off, it stays as a strip showing 0 (or as an empty shelf if kept open)."
+          }
+        }
+      }
+    },
+    "今日の終わり（0 時）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End of Today (midnight)"
           }
         }
       }
@@ -1527,6 +1723,16 @@
         }
       }
     },
+    "新しい棚に入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to New Shelf"
+          }
+        }
+      }
+    },
     "新しい棚は、画面の端で開いたままにする" : {
       "localizations" : {
         "en" : {
@@ -1587,6 +1793,16 @@
         }
       }
     },
+    "時間が来たら、ロックしていないものを棚から自動で外します（ファイルは消しません。⌘Z と「最近閉じた棚」から戻せます）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the time comes, unlocked items are removed from the shelf automatically (files are not deleted). You can bring them back with ⌘Z or from “Recently Closed Shelves.”"
+          }
+        }
+      }
+    },
     "最後に確かめた日時：%@" : {
       "localizations" : {
         "en" : {
@@ -1623,6 +1839,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove from Shelf"
+          }
+        }
+      }
+    },
+    "棚に入れられるもの（ファイル・テキスト・リンク）がありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is nothing that can be added to a shelf (files, text, or links)."
           }
         }
       }
@@ -2033,6 +2259,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Don’t show shelves automatically in"
+          }
+        }
+      }
+    },
+    "自動で片付ける" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto Clear"
           }
         }
       }

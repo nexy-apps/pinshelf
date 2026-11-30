@@ -21,8 +21,24 @@ final class ShelfState {
     var color: ShelfColor = .none
     /// お気に入り（閉じても中身ごと残し、メニューバーから出し直せる）
     var isFavorite = false
+    /// 見出しで直接入力する欄
+    enum TextEntry {
+        /// 棚の名前（見出し）
+        case name
+        /// 棚のひとことメモ（見出しの下）
+        case note
+    }
+
+    /// 入力しているところの欄（入力していなければ nil。同時に 1 つだけ）
+    var editing: TextEntry?
     /// 名前を入力しているところか
-    var isRenaming = false
+    var isRenaming: Bool { editing == .name }
+    /// メモを入力しているところか
+    var isEditingNote: Bool { editing == .note }
+    /// 棚のひとことメモ（見出しの下に出す）
+    var note: String?
+    /// 棚の期限（期限が来たら、ロックしていないものを外す）
+    var expiry: ShelfExpiry?
     /// 出ているか（出るときに、少し小さい状態から実物大にふわっと広げるため）
     var isPresented = true
     /// 画面端の棚か（ドラッグに合わせて自動で出し入れする棚。浮かせる・閉じると、ただの棚に戻る）
@@ -63,4 +79,7 @@ final class ShelfState {
 
     /// 端の細い帯だけを見せているか
     var isFolded: Bool { isDocked && !isUnfolded }
+
+    /// 見出しの下のメモ・期限の欄を出すか
+    var showsInfoBar: Bool { note != nil || isEditingNote || expiry != nil }
 }
