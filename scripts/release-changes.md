@@ -1,10 +1,16 @@
-## この版の変更（0.2.2）
+## この版の変更（0.3.0）
 
 <!-- 出すたびに、この版の変更に書き直す（make publish が、リリースの説明の先頭と、アプリの中の更新の画面に入れる） -->
 <!-- 書き方は Pin シリーズで共通（共通のノート「Pinシリーズの決まり」の 7 の節）：小見出しは「新しいこと → 変えたこと → 直したこと」のうちあるものだけ。各行は「**一言。** くわしい説明」。最後に **English:** で変更だけを短く（この行から後ろは、英語の人のアプリの更新の画面にも出る）。更新のしかた・「設定は残る」は書かない（release-notes.md にある） -->
 
-### 直したこと
+### 新しいこと
 
-- **ソースからビルドするときの `make stop` の知らせで、pid が文字化けしていたのを直しました。** 「Pinshelf Dev を終了します（pid 123。…）」のように、止めたアプリの pid が正しく出ます。アプリの動きは 0.2.1 と同じです
+- **棚にひとことメモを付けられるようにしました。** 棚の … メニューの「メモを書く…」で、見出しの下に 1 行のメモ（「金曜までに送る」など）を付けられます。お気に入り一覧とメニューバーにも出ます。メモをダブルクリックすると書き直せます
+- **棚を自動で片付けられるようにしました。** 棚の … メニューの「自動で片付ける」で、今日の終わり・3 日後・1 週間後を選ぶと、その時間に、ロックしていないものを棚から外します。見出しの下に「あと 5 時間で片付け」のように残りが出ます。ファイルそのものは消さず、⌘Z と「最近閉じた棚」から戻せます
+- **右クリックの「サービス」から棚に入れられるようにしました。** Finder などで右クリック →「サービス」→「Pinshelf の棚に入れる…」を選ぶと、入れる棚を一覧から選べます（棚がまだなければ、新しい棚に入ります）。「Pinshelf の新しい棚に入れる」もあります。項目が出ないときは、システム設定の「キーボード」→「キーボードショートカット…」→「サービス」でオンにしてください
 
-**English:** Fixed garbled text in the `make stop` message when building from source (the process ID now appears correctly). The app itself works the same as 0.2.1.
+### 変えたこと
+
+- **見出しの名前をダブルクリックしても、名前を変えられるようにしました。** 名前やメモを打っている途中でほかの場所を押したときも、打ったところまでで決まります（esc で取り消せます）
+
+**English:** Added shelf notes, Auto Clear (unlocked items are removed from a shelf at the time you choose), and Services menu items that add files, text, or links to a shelf you pick. You can now double-click a shelf's name to rename it, and clicking elsewhere while typing keeps what you typed.
