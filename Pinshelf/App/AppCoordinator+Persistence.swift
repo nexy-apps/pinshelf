@@ -34,7 +34,7 @@ extension AppCoordinator {
 
         let frame = EdgeGeometry.fit(stored.frame, into: NSScreen.screens.map(\.visibleFrame))
         let shelf = ShelfController(id: stored.id, frame: frame, model: model)
-        shelf.applyIdentity(name: stored.name, color: stored.color, isFavorite: stored.isFavorite)
+        shelf.applyIdentity(from: stored)
         // 画面の端で開いたままにするか（前の形式で保存した棚は、新しい棚のはじめの状態の設定のまま）
         if let keepsOpen = stored.keepsOpen {
             shelf.state.keepsOpen = keepsOpen

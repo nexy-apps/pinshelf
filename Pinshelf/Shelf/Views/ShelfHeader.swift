@@ -10,13 +10,15 @@ struct ShelfHeader: View {
     let model: ShelfModel
     let state: ShelfState
     let actions: ShelfActions
-    @State private var draftName = ""
-    @FocusState private var isNameFocused: Bool
     /// 左右のボタン欄の幅（名前を、ボタンにかからないように置くため）
     @State private var leadingButtonsWidth: CGFloat = 0
     @State private var trailingButtonsWidth: CGFloat = 0
     /// 見出しの幅（左右のボタンのあいだに、名前を置く場所があるかを見るため）
     @State private var headerWidth: CGFloat = 0
+    /// 名前（なければ件数）の枠（ダブルクリックしたのが名前の上かを見分けるため）
+    @State private var titleFrame: CGRect = .zero
+    /// 見出しの座標の名前
+    private static let coordinateSpace = "shelfHeader"
 
     /// 名前（なければ件数）を出す、いちばん狭い場所の幅。これより狭ければ、名前を出さない（ボタンに重ねないため）
     private static let minimumTitleWidth: CGFloat = 16
@@ -50,10 +52,17 @@ struct ShelfHeader: View {
         .padding(.top, 10)
         .padding(.bottom, 4)
         .contentShape(Rectangle())
-        // 上の帯をつかんで棚を動かせる（画面の端まで運ぶとしまう）。ダブルクリックでしまう・浮かせる
+        .coordinateSpace(.named(Self.coordinateSpace))
+        // 上の帯をつかんで棚を動かせる（画面の端まで運ぶとしまう）。
+        // ダブルクリック: 名前（なければ件数）の上なら名前を変える、ほかのところなら、しまう・浮かせる
         .gesture(WindowDragGesture())
-        .simultaneousGesture(TapGesture(count: 2).onEnded {
-            if !state.isRenaming { actions.toggleDock() }
+        .simultaneousGesture(SpatialTapGesture(count: 2, coordinateSpace: .named(Self.coordinateSpace)).onEnded { value in
+            guard !state.isRenaming else { return }
+            if titleFrame.insetBy(dx: -4, dy: -4).contains(value.location) {
+                actions.beginRename()
+            } else {
+                actions.toggleDock()
+            }
         })
         .allowsWindowActivationEvents(true)
         .contextMenu { ShelfMenu(state: state, actions: actions) }
@@ -190,21 +199,8 @@ struct ShelfHeader: View {
     @ViewBuilder
     private var title: some View {
         if state.isRenaming {
-            TextField("棚の名前", text: $draftName)
-                .textFieldStyle(.roundedBorder)
-                .font(.caption)
+            InlineEditField(placeholder: "棚の名前", initialText: state.name, commit: actions.commitRename, cancel: actions.cancelEditing)
                 .frame(maxWidth: 140)
-                .focused($isNameFocused)
-                .onSubmit { actions.commitRename(draftName) }
-                .onExitCommand { actions.cancelRename() }
-                .onAppear {
-                    draftName = state.name ?? ""
-                    isNameFocused = true
-                }
-                // ほかのところを押したら、入力したところまでで決める
-                .onChange(of: isNameFocused) { _, focused in
-                    if !focused, state.isRenaming { actions.commitRename(draftName) }
-                }
         } else {
             HStack(spacing: 4) {
                 if let color = state.color.color {
@@ -234,6 +230,8 @@ struct ShelfHeader: View {
                     .lineLimit(1)
                 }
             }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.coordinateSpace)) } action: { titleFrame = $0 }
+            .help(String(localized: "ダブルクリックで名前を変える"))
         }
     }
 }

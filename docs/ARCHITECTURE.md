@@ -5,7 +5,10 @@ Pinshelf/
 ├── App/            起動と、アプリ全体に関わるもの
 │   ├── AppDelegate           起動・メニューバーのアイコンとメニューのつなぎ・終了の合図（make stop の kill。SIGTERM）を受けて保存してから終わる
 │   ├── AppCoordinator(+◯◯)  ドラッグの検出と棚をつなぐ本体。+Drag はドラッグに合わせて棚を出す（画面の端・振る・キー）、
-│   │                         +Persistence は保存と復元、+Inbox はメニューバー・クリップボードから入れる、+ShelfLists はお気に入り・最近閉じた棚
+│   │                         +Persistence は保存と復元、+Inbox はメニューバー・クリップボード・サービスから入れる、+ShelfLists はお気に入り・最近閉じた棚、
+│   │                         +Expiry は自動で片付ける（コードでは期限。決めた棚があるときだけ、1 分ごとに確かめる）
+│   ├── ServiceProvider       サービスのメニュー（右クリック →「サービス」）の受け口。項目は project.yml の NSServices、英語の名前は en.lproj/ServicesMenu.strings
+│   ├── ShelfPickerMenu       サービスのメニューの「棚に入れる…」で、カーソルの位置に出す棚の一覧のメニュー
 │   ├── StatusItemController  メニューバーのアイコン（落とすと棚に入れる）とメニュー。新しい版があるときの印も出す
 │   ├── SparkleUpdater        更新（Sparkle）。新しい版を確かめる・知らせる・入れ替える。Sparkle を読み込むのは、このファイルだけ
 │   ├── HotKey                どこからでも使えるショートカット（Carbon の RegisterEventHotKey。アクセシビリティの権限は要らない）
@@ -36,6 +39,8 @@ Pinshelf/
 │   │   ├── ShelfView・ShelfHeader・ShelfMenu  棚・見出し（閉じる・しまう・お気に入りの ★・名前・元に戻す・…・ピン・たたむ）・見出しのメニュー
 │   │   ├── ShelfItemsView・ShelfUnitTile      中身の一覧（空なら案内）と、1 つ分（またはスタック）
 │   │   ├── EdgeTab                   画面の端の棚をたたんだときの、細い帯（件数を出す）
+│   │   ├── ShelfInfoBar              見出しの下の欄（棚のメモ・片付けまでの残り。並びきらなければ 2 行）
+│   │   ├── InlineEditField           棚の中で直接入力する 1 行の欄（見出しの名前・メモ。return で決める・esc でやめる）
 │   │   ├── ResizeHandles             大きさを変える縁と、光る縁
 │   │   ├── ShelfMotion               ウィンドウの枠のアニメーションと、SwiftUI の中身のアニメーションをそろえる決まり
 │   │   └── ShelfColor+UI             棚の色の表示名・色・メニューの丸
@@ -63,6 +68,7 @@ PinshelfCore/       画面に依存しないロジック（Swift パッケージ
 ├── EdgeGeometry・DockLayout   画面の端の帯と棚の位置・浮いた棚をしまうときの位置
 ├── Shelf・ShelfSelection      棚の中身（追加・重複・ロック・スタック・取り出したあとの扱い・元に戻す）と選び方
 ├── ShelfIdentity              棚の名前・色・お気に入りの仮の名前
+├── ShelfExpiry                自動で片付ける時刻（画面では「自動で片付ける」。今日の終わり・3 日後・1 週間後）と残りの時間
 ├── ShelfSizing・ShelfGridLayout  棚の大きさ（縁でつかむところ・最小と最大・標準の大きさ）と、中身の列の数
 ├── ShelfSnapshot・ShelfSnapshotStore・BookmarkCoding  保存の形式（前の形式からの移し替えも）・JSON の読み書き・ブックマーク
 ├── ShelfBehavior・Clipboard   入れる棚・取り出したあとの扱いなどの設定、クリップボードのショートカット

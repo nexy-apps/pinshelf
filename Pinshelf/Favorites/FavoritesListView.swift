@@ -62,8 +62,16 @@ private struct FavoriteShelfRow: View {
         HStack(spacing: 8) {
             Image(nsImage: entry.color.menuImage)
             VStack(alignment: .leading, spacing: 1) {
-                Text(entry.title)
-                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Text(entry.title)
+                        .lineLimit(1)
+                    // 棚のメモ（何のために取っておいた棚か）
+                    if let note = entry.note {
+                        Text("— \(note)")
+                            .lineLimit(1)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 Text(entry.isVisible ? "\(entry.count) 個・出している" : "\(entry.count) 個・閉じている")
                     .font(.caption)
                     .foregroundStyle(.secondary)

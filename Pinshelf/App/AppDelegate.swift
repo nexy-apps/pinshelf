@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var settingsWindow = SettingsWindowController(launchAtLogin: launchAtLogin, updates: updates)
     private lazy var favoritesWindow = FavoritesWindowController(list: coordinator.favoritesList)
     private var statusItem: StatusItemController?
+    /// サービスのメニュー（右クリック →「サービス」）から棚に入れる受け口
+    private lazy var serviceProvider = ServiceProvider(coordinator: coordinator)
     private lazy var mainMenu = MainMenu(openSettings: { [weak self] in self?.openSettings() })
     /// 終了の合図（killall など）を受けて、ふつうに終了する（棚を保存してから止まる）
     private var terminateSignal: (any DispatchSourceSignal)?
@@ -57,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         isStarted = true
         coordinator.openSettings = { [weak self] in self?.openSettings() }
         coordinator.start()
+        serviceProvider.register()
         updater = SparkleUpdater.start(updates: updates)
         logLaunch()
 
@@ -70,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         statusItem.favoriteShelves = { [weak self] in self?.coordinator.favoriteShelfEntries() ?? [] }
-        statusItem.onSelectFavoriteShelf = { [weak self] id in self?.coordinator.showFavoriteShelf(id: id) }
+        statusItem.onSelectFavoriteShelf = { [weak self] id in self?.coordinator.showShelf(id: id) }
         statusItem.onRemoveFavoriteShelf = { [weak self] id in self?.coordinator.removeFavorite(id: id) }
         statusItem.onOpenFavorites = { [weak self] in self?.favoritesWindow.show() }
         statusItem.onAddFromClipboard = { [weak self] iconFrame in self?.coordinator.addFromClipboard(below: iconFrame) }

@@ -9,6 +9,8 @@ struct FavoriteShelfEntry: Identifiable, Equatable {
     let count: Int
     /// 今出しているか（閉じて隠していれば false）
     let isVisible: Bool
+    /// 棚のひとことメモ
+    var note: String?
 }
 
 /// 最近閉じた棚（メニューバーに出す）
@@ -44,6 +46,8 @@ extension AppCoordinator {
         // 閉じたときに隠していることはないが、念のため出した状態で戻す。画面端の棚だったものも、ただの棚として戻す
         stored.isHidden = false
         stored.isEdgeShelf = false
+        // 期限が来て外したものを開き直した棚は、もう期限なしで戻す
+        stored.expiry = nil
         let coding = SystemBookmarkCoding()
         persistence.reportRestoredFiles(restoreShelf(stored, using: coding))
         if !shelves.contains(where: { $0.id == stored.id }) {
@@ -66,16 +70,17 @@ extension AppCoordinator {
         shelves.filter(\.state.isFavorite).map { shelf in
             FavoriteShelfEntry(
                 id: shelf.id,
-                title: shelf.state.name ?? shelf.model.countLabel,
+                title: shelf.title,
                 color: shelf.state.color,
                 count: shelf.model.items.count,
-                isVisible: !shelf.isHidden
+                isVisible: !shelf.isHidden,
+                note: shelf.state.note
             )
         }
     }
 
-    /// お気に入りの棚を出す（出していれば前に出す）
-    func showFavoriteShelf(id: UUID) {
+    /// 棚を出す（お気に入り・サービスのメニューから。隠していれば出し直し、出していれば前に出す。帯にたたんでいれば開く）
+    func showShelf(id: UUID) {
         guard let shelf = shelves.first(where: { $0.id == id }) else { return }
         if shelf.isHidden {
             shelf.showAgain()

@@ -1,0 +1,3 @@
+/* サービスのメニューの項目名（日本語は project.yml の NSServices に書いてある） */
+"Pinshelf の棚に入れる…" = "Add to Pinshelf Shelf…";
+"Pinshelf の新しい棚に入れる" = "Add to New Pinshelf Shelf";

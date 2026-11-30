@@ -88,9 +88,12 @@ final class ShelfController {
                 toggleDock: { [weak self] in self?.toggleDock() },
                 unfold: { [weak self] in self?.unfold() },
                 fold: { [weak self] in self?.foldOrClose() },
-                beginRename: { [weak self] in self?.beginRename() },
+                beginRename: { [weak self] in self?.beginEditing(.name) },
                 commitRename: { [weak self] name in self?.rename(to: name) },
-                cancelRename: { [weak self] in self?.state.isRenaming = false },
+                beginEditNote: { [weak self] in self?.beginEditing(.note) },
+                commitNote: { [weak self] note in self?.setNote(note) },
+                cancelEditing: { [weak self] in self?.state.editing = nil },
+                setExpiry: { [weak self] option in self?.setExpiry(option) },
                 setColor: { [weak self] color in self?.setColor(color) },
                 toggleFavorite: { [weak self] in self?.toggleFavorite() },
                 toggleKeepsOpen: { [weak self] in self?.toggleKeepsOpen() },
@@ -168,7 +171,7 @@ final class ShelfController {
         previewSource.close()
         pointerWatcher.stop()
         moveTracker.cancelPending()
-        state.isRenaming = false
+        state.editing = nil
         dismissPanel()
         isHidden = true
         resignEdgeShelf()

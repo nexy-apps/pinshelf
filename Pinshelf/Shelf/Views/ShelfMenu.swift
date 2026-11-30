@@ -28,6 +28,18 @@ struct ShelfMenu: View {
             }
         }
         Toggle("お気に入り（閉じても残す）", isOn: Binding(get: { state.isFavorite }, set: { _ in actions.toggleFavorite() }))
+        // ひとことメモ（見出しの下に出す）
+        Button(state.note == nil ? "メモを書く…" : "メモを直す…", action: actions.beginEditNote)
+        if state.note != nil {
+            Button("メモを消す") { actions.commitNote("") }
+        }
+        // 自動で片付ける（時間が来たら、ロックしていないものを外す。コードでは「期限」と呼ぶ）
+        Picker("自動で片付ける", selection: Binding(get: { state.expiry?.option }, set: actions.setExpiry)) {
+            Text("しない").tag(ShelfExpiryOption?.none)
+            ForEach(ShelfExpiryOption.allCases, id: \.self) { option in
+                Text(option.title).tag(ShelfExpiryOption?.some(option))
+            }
+        }
         // 画面の端にある棚だけ（見出しのピンと同じ）
         if state.isDocked {
             Toggle("画面の端で開いたままにする", isOn: Binding(get: { state.keepsOpen }, set: { _ in actions.toggleKeepsOpen() }))
@@ -55,5 +67,16 @@ struct ShelfMenu: View {
         // 棚の窓の操作
         Button(state.isDocked ? "浮かせる" : "画面の端にしまう", action: actions.toggleDock)
         Button(state.isFavorite ? "隠す" : "閉じる", action: actions.close)
+    }
+}
+
+extension ShelfExpiryOption {
+    /// 棚の … メニューの「自動で片付ける」に出す名前
+    var title: LocalizedStringResource {
+        switch self {
+        case .today: "今日の終わり（0 時）"
+        case .threeDays: "3 日後"
+        case .oneWeek: "1 週間後"
+        }
     }
 }
