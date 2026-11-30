@@ -6,6 +6,10 @@ import SwiftUI
 /// 出たらすぐ入力でき、return で決める・esc でやめる。
 /// 入力欄の外を押したとき（棚のほかの場所・ほかのウィンドウ・ほかのアプリ）と、棚がキーウィンドウでなくなったときも、入力したところまでで決める。
 /// 棚は前面のアプリを変えない窓なので、外を押しても SwiftUI のフォーカスが外れないことがある。そのため、押したことを自分で見張る。
+///
+/// 日本語などを変換している途中（確定前）に外を押したときも、見えている文字（未変換のひらがなを含む）のまま決める。
+/// フォーカスが外れると変換中の文字は入力欄から消えることがあるので、外を押した瞬間に見えている文字を読み、
+/// フォーカスが外れたことによる確定（onChange）より先に、その文字で決める。
 struct InlineEditField: View {
     let placeholder: LocalizedStringResource
     /// 入力欄に最初から入れておく文字
@@ -64,9 +68,9 @@ private final class OutsideInteractionWatcher {
         // Pinshelf の中で押した: 入力欄の枠の外なら決める（ほかの棚・設定などの窓で押したときも）
         if let local = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] event in
             if let self, self.isOutside(event) {
-                let text = self.endEditing()
+                // 見えている文字を読んで、すぐに決める（フォーカスが外れたことによる確定より先に）。
                 // 押したことの処理（棚の中のものを選ぶなど）は、そのまま続ける
-                DispatchQueue.main.async { onOutside(text) }
+                onOutside(self.endEditing())
             }
             return event
         }) {
@@ -103,10 +107,11 @@ private final class OutsideInteractionWatcher {
     }
 
     /// 入力を終える: 入力欄に見えている文字を読み、入力の区切りを付ける（打った文字を、入力欄の外へ渡し切る）
-    /// - Returns: 入力欄に見えている文字（入力中でなければ nil）
+    /// - Returns: 入力欄に見えている文字（変換中の文字も含む。入力中でなければ nil）
     private func endEditing() -> String? {
         guard let window = anchor?.window else { return nil }
-        // 入力中は、窓の first responder が文字を編集している部品（field editor）になっている
+        // 入力中は、窓の first responder が文字を編集している部品（field editor）になっている。
+        // 変換中の文字（marked text）も、この部品の文字に含まれているので、区切りを付ける前に読む
         let text = (window.firstResponder as? NSText)?.string
         window.makeFirstResponder(nil)
         return text
