@@ -11,6 +11,6 @@
 
 ### 変えたこと
 
-- **見出しの名前をダブルクリックしても、名前を変えられるようにしました。** 名前やメモを打っている途中でほかの場所を押したときも、打ったところまでで決まります（esc で取り消せます）
+- **見出しの名前をダブルクリックしても、名前を変えられるようにしました。** 名前やメモを打っている途中でほかの場所を押したときも、打ったところまでで決まります（日本語を変換している途中なら、見えている文字のまま決まります。esc で取り消せます）
 
 **English:** Added shelf notes, Auto Clear (unlocked items are removed from a shelf at the time you choose), and Services menu items that add files, text, or links to a shelf you pick. You can now double-click a shelf's name to rename it, and clicking elsewhere while typing keeps what you typed.
