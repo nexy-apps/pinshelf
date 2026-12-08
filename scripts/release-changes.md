@@ -1,16 +1,18 @@
-## この版の変更（0.3.0）
+## この版の変更（0.3.1）
 
 <!-- 出すたびに、この版の変更に書き直す（make publish が、リリースの説明の先頭と、アプリの中の更新の画面に入れる） -->
 <!-- 書き方は Pin シリーズで共通（共通のノート「Pinシリーズの決まり」の 7 の節）：小見出しは「新しいこと → 変えたこと → 直したこと」のうちあるものだけ。各行は「**一言。** くわしい説明」。最後に **English:** で変更だけを短く（この行から後ろは、英語の人のアプリの更新の画面にも出る）。更新のしかた・「設定は残る」は書かない（release-notes.md にある） -->
 
-### 新しいこと
-
-- **棚にひとことメモを付けられるようにしました。** 棚の … メニューの「メモを書く…」で、見出しの下に 1 行のメモ（「金曜までに送る」など）を付けられます。お気に入り一覧とメニューバーにも出ます。メモをダブルクリックすると書き直せます
-- **棚を自動で片付けられるようにしました。** 棚の … メニューの「自動で片付ける」で、今日の終わり・3 日後・1 週間後を選ぶと、その時間に、ロックしていないものを棚から外します。見出しの下に「あと 5 時間で片付け」のように残りが出ます。ファイルそのものは消さず、⌘Z と「最近閉じた棚」から戻せます
-- **右クリックの「サービス」から棚に入れられるようにしました。** Finder などで右クリック →「サービス」→「Pinshelf の棚に入れる…」を選ぶと、入れる棚を一覧から選べます（棚がまだなければ、新しい棚に入ります）。「Pinshelf の新しい棚に入れる」もあります。項目が出ないときは、システム設定の「キーボード」→「キーボードショートカット…」→「サービス」でオンにしてください
-
 ### 変えたこと
 
-- **見出しの名前をダブルクリックしても、名前を変えられるようにしました。** 名前やメモを打っている途中でほかの場所を押したときも、打ったところまでで決まります（日本語を変換している途中なら、見えている文字のまま決まります。esc で取り消せます）
+- **設定画面やメニューの言葉づかいと英語表示を整えました。** 自動片付けのアイコンを時計のマークにそろえ、「ポインタ」「お気に入りから外す」「アップデート」などの表現と英語訳を統一しました
 
-**English:** Added shelf notes, Auto Clear (unlocked items are removed from a shelf at the time you choose), and Services menu items that add files, text, or links to a shelf you pick. You can now double-click a shelf's name to rename it, and clicking elsewhere while typing keeps what you typed.
+### 直したこと
+
+- **画面の端にしまった棚が空になったときに、自動でたたまないことがあったのを直しました。** 浮いた棚を画面の端へしまったあと、中身をすべて取り出してポインタを離すと、設定どおりに帯へたたむ（または閉じる）ようになります
+- **棚の右クリックメニューの「貼り付け」の状態が古いままになるのを直しました。** 棚を開いたときや右クリックしたときにクリップボードを確かめ直し、貼り付けられるかどうかを正しく反映します
+- **起動した直後に右クリックの「サービス」が反応しないことがあったのを直しました。** 起動時にすぐ受け口を登録するようにしました
+- **ドラッグ中に修飾キーで棚を出すとき、ほかのキーと同時押ししていたときの誤反応を直しました。** ドラッグを始めた時点でほかの修飾キーと一緒に押していた場合は、いったん離して押し直したときに棚が出るようになります
+- **メニューバー周りや更新確認の細かい不具合を直しました。** 棚からメニューバーのアイコンへ自分の棚の中身を落としたときの挙動や、更新の確認ウィンドウの切り替わり・内部の待機処理を整えました
+
+**English:** Polished labels, tooltips, and English translations, and updated the Auto Clear badge icon to a clock. Fixed an issue where docked shelves stayed open after being emptied, refreshed the Paste menu item state to match the clipboard, registered the Services menu handler immediately on launch, fixed modifier-key triggering when other keys were held at drag start, and improved menu bar drop handling and update-check reliability.
