@@ -323,8 +323,8 @@ readme-images: dev-signing
 		-target $(SWIFT_TARGET) -module-cache-path "$(README_TOOL_DIR)/module-cache" $(SWIFTC_FLAGS) \
 		-emit-module-path "$(README_TOOL_DIR)/PinshelfCore.swiftmodule" -o "$(README_TOOL_DIR)/libPinshelfCore.a" \
 		PinshelfCore/Sources/PinshelfCore/*.swift
-	@# アプリのコード（入口の AppDelegate と、Sparkle を読み込む SparkleUpdater を除く）と、画像を作るプログラムを一緒にビルドする（アプリと同じ設定で）
-	find Pinshelf -name '*.swift' ! -name AppDelegate.swift ! -name SparkleUpdater.swift > "$(README_TOOL_DIR)/sources.txt"
+	@# アプリのコード（入口の AppDelegate と、外の部品を読み込む SparkleUpdater・FeedbackReporter を除く）と、画像を作るプログラムを一緒にビルドする（アプリと同じ設定で）
+	find Pinshelf -name '*.swift' ! -name AppDelegate.swift ! -name SparkleUpdater.swift ! -name FeedbackReporter.swift > "$(README_TOOL_DIR)/sources.txt"
 	echo scripts/readme-images/main.swift >> "$(README_TOOL_DIR)/sources.txt"
 	xcrun swiftc -swift-version 6 -target $(SWIFT_TARGET) -default-isolation MainActor \
 		-enable-upcoming-feature NonisolatedNonsendingByDefault -enable-upcoming-feature InferIsolatedConformances \

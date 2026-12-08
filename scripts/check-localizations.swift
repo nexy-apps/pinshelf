@@ -62,7 +62,12 @@ func hasTranslation(_ entry: [String: Any], language: String) -> Bool {
     guard let localizations = entry["localizations"] as? [String: Any],
           let localization = localizations[language] as? [String: Any]
     else { return false }
-    return localization["stringUnit"] != nil || localization["variations"] != nil
+    if let unit = localization["stringUnit"] as? [String: Any] {
+        let value = unit["value"] as? String ?? ""
+        let state = unit["state"] as? String ?? ""
+        return !value.isEmpty && state != "needs_review"
+    }
+    return localization["variations"] != nil
 }
 
 // MARK: - 比べる

@@ -11,6 +11,7 @@ Pinshelf/
 │   ├── ShelfPickerMenu       サービスのメニューの「棚に入れる…」で、カーソルの位置に出す棚の一覧のメニュー
 │   ├── StatusItemController  メニューバーのアイコン（落とすと棚に入れる）とメニュー。新しい版があるときの印も出す
 │   ├── SparkleUpdater        更新（Sparkle）。新しい版を確かめる・知らせる・入れ替える。Sparkle を読み込むのは、このファイルだけ
+│   ├── FeedbackReporter      不具合の報告・改善の依頼のフォームを開く（FeedbackKit を読み込むのは、このファイルだけ）
 │   ├── HotKey                どこからでも使えるショートカット（Carbon の RegisterEventHotKey。アクセシビリティの権限は要らない）
 │   ├── DockIcon・MainMenu    設定・お気に入り一覧・更新の画面を開いている間だけ Dock と上のメニューバーに出す、そのときのアプリのメニュー
 │   ├── AppIcon               アプリのアイコンと 1 色の印。アイコンを出すところは、すべてここから使う
@@ -42,6 +43,7 @@ Pinshelf/
 │   │   ├── ShelfInfoBar              見出しの下の欄（棚のメモ・片付けまでの残り。並びきらなければ 2 行）
 │   │   ├── InlineEditField           棚の中で直接入力する 1 行の欄（見出しの名前・メモ。return で決める・esc でやめる）
 │   │   ├── ResizeHandles             大きさを変える縁と、光る縁
+│   │   ├── ClickablePointer          押せるところにリンク用のポインタを出す
 │   │   ├── ShelfMotion               ウィンドウの枠のアニメーションと、SwiftUI の中身のアニメーションをそろえる決まり
 │   │   └── ShelfColor+UI             棚の色の表示名・色・メニューの丸
 │   └── Interaction/
@@ -51,7 +53,7 @@ Pinshelf/
 │       ├── ShelfDragSource           棚から外へドラッグで取り出す（Finder と同じ移動・コピーの決まり）
 │       └── ShelfDropDelegate         棚に落とされたものを受け取る（棚から棚へ移すときは、移す元と中身を伝える）
 ├── Favorites/      お気に入り一覧
-│   ├── FavoritesWindowController・FavoritesListView  お気に入り一覧のウィンドウと、その中身（出す・お気に入りから削除）
+│   ├── FavoritesWindowController・FavoritesListView  お気に入り一覧のウィンドウと、その中身（出す・お気に入りから外す）
 │   └── FavoriteShelvesList   一覧に出すお気に入りの棚（棚が変わるたびに読み直す）
 ├── Settings/       設定画面
 │   ├── SettingsWindowController  設定のウィンドウ（ツールバーのタブ）
@@ -61,6 +63,8 @@ Pinshelf/
 ├── Persistence/
 │   └── ShelfPersistence      棚の中身をファイルに保存する（少し待ってまとめて保存）・起動時に読み込む
 ├── Localizable.xcstrings   画面の言葉の翻訳表（日本語が元で、英語の訳を書く。make l10n-check で抜けを確かめる）
+├── en.lproj/ServicesMenu.strings  サービスのメニューの英語名
+├── Licenses/Sparkle.txt    Sparkle のライセンス全文（アプリに同梱）
 └── Assets.xcassets         アプリのアイコンと 1 色の印（make icon で書き出す。手で直さない）
 
 PinshelfCore/       画面に依存しないロジック（Swift パッケージ。アプリには静的ライブラリとして組み込む。テストはここ）
@@ -75,6 +79,7 @@ PinshelfCore/       画面に依存しないロジック（Swift パッケージ
 ├── LaunchAtLogin              ログイン時に起動（SMAppService）
 ├── AppUpdates                 更新の状態（使えるか・自動で確かめるか・知らせる新しい版）。更新そのものは AppUpdateService（アプリでは SparkleUpdater）が受け持つ
 ├── AppLanguage                画面の言語の設定（自動・日本語・English。アプリの設定の AppleLanguages に書く）と、画面に出す言語の決め方
+├── FeedbackContext            不具合の報告・改善の依頼に自動で付ける情報（設定と使っている様子）
 └── AppVersion                 版の見分け方（1.0.0 より前は β 版。「（β 版）」の言葉はアプリの側で付ける）
 
 scripts/
@@ -242,7 +247,7 @@ Pinshot と同じ決まりにしている。
 
 - 「お気に入り」（★）は、前は「ピン留め」と呼んでいたが、見出しのピン（画面の端で開いたままにする）と紛らわしいので改めた
 - 見出しの ★ は、お気に入りかどうかがすぐ分かるよう、いつも出して、押すと切り替わるボタンにしている。名前の横ではなく左のボタンの並びに置くのは、いちばん狭い画面の端の棚（幅 150。元に戻すボタンも出ているとき）でも、ほかのボタンに重ならないようにするため。名前を置く場所が 16pt より狭いときは、名前（件数）を出さない
-- 棚のメニューは、この棚のこと → 大きさ → すべての棚に効く設定 → 窓の操作、の順に並べ、まとまりごとに区切り線を入れる。サブメニューにするのは、選ぶものが多い「色」だけ。お気に入り・開いたままは、文言を変えずに ✓ の付く項目にする
+- 棚のメニューは、この棚のこと → 大きさ → すべての棚に効く設定 → 窓の操作、の順に並べ、まとまりごとに区切り線を入れる。サブメニューにするのは、選ぶものが多い「色」と「自動で片付ける」。お気に入り・開いたままは、文言を変えずに ✓ の付く項目にする
 - 「画面の端にしまう」（今この棚をしまう）と紛らわしくならないよう、すべての棚の設定は「画面の端まで運んだら、自動でしまう」とし、「すべての棚」の見出しの下にまとめる
 - 設定画面では、スイッチの下に今の状態を言い直すだけの説明は置かない（説明は ⓘ の中）。選択肢の意味が分かりにくい項目にだけ、選んだものの説明を出す
 - 設定画面のタブの絵は、項目の種類を表すものなので SF Symbol のまま。アプリを表すところ（メニューバー・帯・空の棚）は、アプリの印を使う
@@ -254,7 +259,7 @@ Pinshot と同じ決まりにしている。
 - 日本語が元の言語で、英語の訳を String Catalog（`Pinshelf/Localizable.xcstrings`）に書く。キーは日本語の文そのもの
 - 画面の言語は、起動したときに Pinshelf が決める（`InterfaceLanguage`。`main` の最初）。初めは「自動」で、Mac のいちばん上の言語が日本語なら日本語、ほかは英語。macOS に任せると、「ドイツ語、日本語」のように対応していない言語の次に日本語を置いた人も日本語になるので、決めた言語を、起動したときだけ効く設定（引数のドメイン。`UserDefaults.setVolatileDomain`。保存はしない）に入れる。手元の Mac の設定や起動の引数より優先されることを、試しのアプリで確かめた。起動の引数で `-AppleLanguages` を渡したとき（英語の画面を確かめるときなど）は、それを使う
 - 設定の「一般」→「言語」で、自動・日本語・English を選べる（`AppLanguage`）。選んだ言語は、アプリの設定の `AppleLanguages` に書く（自動なら消す）。macOS のシステム設定でアプリごとに選んだ言語と同じ置き場所なので、どちらで変えても食い違わない。macOS は起動したときに言語を決めるので、選んだ言語がいまの言語と違えば「開き直す」ボタンを出す。この案内とボタンは、選んだ言語（開き直したあとの言語）で出す（いまの言語が読めない人でも分かるように。`InterfaceLanguage.localized(_:in:)` で言語を指定して翻訳表から引く）。開き直すときは、新しい Pinshelf を開いてからいまの Pinshelf を終了し（終了するときに棚を保存する）、新しい Pinshelf は前の Pinshelf が終わるのを待ってから動き始める（`AppRelaunch`。保存し終える前の棚を読まないように。待っている間に終わるときは保存しない）
-- SwiftUI に文字をそのまま書いたところは自動で訳の対象になる。文字を受け取る自前の部品は、引数を `LocalizedStringResource` にする（設定の部品 `SettingTitle`・`SettingsNote`・`OptionPicker`、選択肢の名前と説明 `SettingsLabels`・`ShelfColor+UI`、メニューの項目 `StatusItemController.item(_:)`・`MainMenu` の `addItem(_:)`、設定のタブ `makeTab`）。呼ぶ側で `String(localized:)` を包むと、包み忘れても気づけない（訳す対象として書き出されないので `make l10n-check` にも出ない）ため。棚の名前など訳さない文字は `item(verbatim:)` のように分ける。`String` の性質（ポップアップの説明・副題など）に入れるところと、`String` を返すところだけ `String(localized:)` で書く
+- SwiftUI に文字をそのまま書いたところは自動で訳の対象になる。文字を受け取る自前の部品は、引数を `LocalizedStringResource` にする（設定の部品 `SettingTitle`・`SettingsNote`・`OptionPicker`・`KeyHintRow`・`InlineEditField`、選択肢の名前と説明 `SettingsLabels`・`ShelfColor+UI`・`ShelfExpiryOption.title`、メニューの項目 `StatusItemController.item(_:)`・`MainMenu` の `addItem(_:)`、設定のタブ `makeTab`）。呼ぶ側で `String(localized:)` を包むと、包み忘れても気づけない（訳す対象として書き出されないので `make l10n-check` にも出ない）ため。棚の名前など訳さない文字は `item(verbatim:)` や `Text(verbatim:)` のように分ける。`String` の性質（ポップアップの説明・副題など）に入れるところと、`String` を返すところだけ `String(localized:)` で書く
 - 「3 個」などの件数は、翻訳表の複数形の書き分けで英語の 1 item / 2 items を分ける。語順が変わる文は、つなぎ合わせずに文ごと訳す（「%@ ほか %lld 個」→「%@ and %lld more」）
 - 画面に依存しない中心のロジック（PinshelfCore）には、画面の言葉を置かない。版の「（β 版）」はアプリの側で付け、クリップボードの画像のファイル名の頭の言葉（「クリップボード」「Clipboard」）はアプリの側で訳して渡す
 - 名前のない棚をお気に入りにしたときの仮の名前は、言語によらない「#1」「#2」…にする（数字だけだと、見出しで名前の横に並ぶ件数と見分けにくいため）。前の版で付いた「棚 1」はそのまま残し、番号を数えるときはどちらも使っている番号として見る

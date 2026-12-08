@@ -28,7 +28,7 @@ cp "${ZIP}" "${STAGE}/${NAME}.zip"
 # この版の変更から、HTML のコメント（書き方の覚え書き）の行を除いて、zip と同じ名前で置く（generate_appcast が、同じ名前の .md を拾う）。
 # 「**English:**」の行があれば、その前（日本語）だけを置き、後ろ（英語）は別のファイルにして、版の一覧を作ったあとで足す
 CLEAN_NOTES="${STAGE}/notes.md"
-grep -v '^<!--.*-->$' "${NOTES}" > "${CLEAN_NOTES}"
+grep -v '^<!--.*-->$' "${NOTES}" > "${CLEAN_NOTES}" || true
 ENGLISH_LINE="$(grep -n '^\*\*English:\*\*' "${CLEAN_NOTES}" | head -n 1 | cut -d: -f1 || true)"
 ENGLISH_FILE=""
 if [ -n "${ENGLISH_LINE}" ]; then
@@ -86,7 +86,7 @@ if [ -n "${ENGLISH_FILE}" ]; then
 fi
 
 # 署名とダウンロード元が入ったことを確かめてから、書き出す
-if ! grep -q 'sparkle:edSignature="' "${STAGE}/appcast.xml" || ! grep -q "url=\"${URL_PREFIX}${NAME}.zip\"" "${STAGE}/appcast.xml"; then
+if ! grep -qF 'sparkle:edSignature="' "${STAGE}/appcast.xml" || ! grep -qF "url=\"${URL_PREFIX}${NAME}.zip\"" "${STAGE}/appcast.xml"; then
   echo "appcast.xml に、署名かダウンロード元が入りませんでした。" >&2
   exit 1
 fi

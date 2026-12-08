@@ -17,7 +17,7 @@ USAGE="使い方: signing-check.sh keychain <証明書の SHA-1> | app <アプ�
 case "${1:-}" in
   keychain)
     [ "$#" -eq 2 ] || { echo "${USAGE}" >&2; exit 1; }
-    if ! security find-identity -v -p codesigning | grep -qi "$2"; then
+    if ! security find-identity -v -p codesigning | grep -qiF "$2"; then
       echo "配る版に署名する証明書（nexy Release Signing・SHA-1: $2）が、開けた金庫の中に見つかりません。" >&2
       echo "金庫を作り直したときは、控え（.p12）を金庫に取り込んでください（共通のノート「Pinシリーズの決まり」の 4 の節）。" >&2
       echo "新しく作った証明書は別物なので、それで配ると、入れてもらったアプリが別のアプリ扱いになります。" >&2

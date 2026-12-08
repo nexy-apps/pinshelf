@@ -39,7 +39,7 @@ while IFS= read -r line; do
 done < <(security list-keychains -d user)
 
 cleanup() {
-  security list-keychains -d user -s "${ORIG_LIST[@]}" 2>/dev/null || true
+  security list-keychains -d user -s ${ORIG_LIST[@]+"${ORIG_LIST[@]}"} 2>/dev/null || true
   security lock-keychain "${VAULT}" 2>/dev/null || true
   echo "金庫を閉めました。"
 }
@@ -49,6 +49,6 @@ trap 'exit 130' INT TERM
 echo "金庫を開けます。金庫のパスワードを入れてください（打っても画面には出ません）。"
 security unlock-keychain "${VAULT}"
 # 開けてから検索リストに入れる（閉まったまま入れると、その間にほかのプログラムが探して、画面が出ることがあるため）
-security list-keychains -d user -s "${ORIG_LIST[@]}" "${VAULT}"
+security list-keychains -d user -s ${ORIG_LIST[@]+"${ORIG_LIST[@]}"} "${VAULT}"
 
 "$@"

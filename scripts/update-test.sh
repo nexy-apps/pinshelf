@@ -27,7 +27,7 @@ PORT="${UPDATE_TEST_PORT:?make update-test から流してください（UPDATE_
 SIGN_IDENTITY="${SIGN_IDENTITY:?make update-test から流してください（SIGN_IDENTITY がありません）}"
 if [ "${SIGN_IDENTITY}" = "-" ]; then
   SIGN_LABEL="アドホック署名"
-  PERMISSION_NOTE="アドホック署名なので、入れ替えると別のアプリと見なされるのが正しい動き。保存場所の確認が出る・棚のファイルが開けなくなる、などが起きうる（まだ試していない。証明書で署名したときとの比べ用）"
+  PERMISSION_NOTE="アドホック署名なので、入れ替えると別のアプリと見なされるのが正しい動き。保存場所の確認が出る・棚のファイルが開けなくなる、などが起きうる（証明書で署名したときとの比べ用）"
 else
   SIGN_LABEL="証明書「${SIGN_IDENTITY}」で署名"
   PERMISSION_NOTE="古い版と新しい版を同じ証明書で署名しているので、同じアプリと見なされるのが正しい動き"
@@ -116,6 +116,7 @@ make_plist() {
     -c "Set :CFBundleShortVersionString ${version}" \
     -c "Set :SUFeedURL http://localhost:${PORT}/appcast.xml" \
     -c "Set :SUPublicEDKey ${PUBLIC_KEY}" \
+    -c "Set :NexyFeedbackEndpoint ''" \
     "${output}" >/dev/null
   plutil -replace NSAppTransportSecurity -json \
     '{"NSAllowsLocalNetworking":true,"NSExceptionDomains":{"localhost":{"NSExceptionAllowsInsecureHTTPLoads":true}}}' \
@@ -166,6 +167,11 @@ cat > "${WORK}/notes.md" <<EOF
 
 - これは、更新を手元で試すための版です（${VERSION} → ${NEW_VERSION}）
 - 入れ替わったあと、棚に置いたファイルが開けるか、「ログイン時に起動」が入ったままかを確かめます
+
+**English:**
+
+- This is a test update build (${VERSION} -> ${NEW_VERSION}).
+- Verify that shelf items can still be opened and "Open at login" stays enabled after updating.
 EOF
 SPARKLE_KEY_FILE="${KEY_FILE}" ./scripts/make-appcast.sh "${NEW_ZIP}" "${WORK}/notes.md" "http://localhost:${PORT}/" "${SITE}/appcast.xml"
 
@@ -204,7 +210,7 @@ ${FOLDER_NOTE}  5. 入れ替わって開き直したら、次を確かめる:
        http://localhost:${PORT}/download/${OLD_ZIP_NAME}
   2. 「ダウンロード」フォルダにできた ${TEST_NAME}.app を、Finder で「アプリケーション」フォルダへ移す
      （zip のままのときは、ダブルクリックで展開してから）
-  3. 移した ${TEST_NAME} を開く。「開発元を確認できない」と止められるので、
+  3. 移した ${TEST_NAME} を開く。「開いていません」と止められるので、
      システム設定 →「プライバシーとセキュリティ」の下の方の「このまま開く」で開く
      （ここでは、ターミナルの xattr -d では開かない。ダウンロードの印を付けたまま試すため）
      止められずにそのまま開いたときは、そのまま進めてよい（この Mac で一度開いたことのある版は、止められないことがある。

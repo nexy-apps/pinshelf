@@ -36,9 +36,9 @@ enum ReadmeImagesError: Error, CustomStringConvertible {
 
     var description: String {
         switch self {
-        case .captureFailed: "Could not capture the window contents"
-        case .itemNotFound(let name): "Could not find \(name) on the shelf"
-        case .writeFailed(let name): "Could not write \(name)"
+        case .captureFailed: "ウィンドウの中身を撮れませんでした"
+        case .itemNotFound(let name): "棚に「\(name)」が見つかりませんでした"
+        case .writeFailed(let name): "\(name) を書き出せませんでした"
         }
     }
 }
@@ -268,13 +268,13 @@ final class Canvas {
     }
 
     /// 上のメニューバー（右に Pinshelf のアイコンと時計）
-    func menuBar(height: CGFloat = menuBarHeight) {
-        let bar = CGRect(x: 0, y: size.height - height, width: size.width, height: height)
+    func menuBar() {
+        let bar = CGRect(x: 0, y: size.height - Self.menuBarHeight, width: size.width, height: Self.menuBarHeight)
         context.setFillColor(color(0xFFFFFF, 0.72))
         context.fill(bar)
         withAppKit {
             let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 12, weight: .medium), .foregroundColor: NSColor.black]
-            let clock = NSAttributedString(string: "11月26日(水) 10:00", attributes: attributes)
+            let clock = NSAttributedString(string: "11月26日(木) 10:00", attributes: attributes)
             let clockSize = clock.size()
             clock.draw(at: CGPoint(x: size.width - clockSize.width - 14, y: bar.midY - clockSize.height / 2))
             // Pinshelf のアイコン（メニューバーと同じ 1 色の印）
@@ -555,14 +555,16 @@ final class ReadmeImages {
 
     func run() async throws {
         try FileManager.default.createDirectory(at: sampleFolder, withIntermediateDirectories: true)
+        defer {
+            for shelf in coordinator.shelves { shelf.discard() }
+            try? FileManager.default.removeItem(at: sampleFolder)
+        }
         try FileManager.default.createDirectory(at: outputFolder, withIntermediateDirectories: true)
         try await makeHero()
         try await makeEdgeGIF()
         try await makeShakeGIF()
         try await makeDragOutGIF()
         try await makeFavoritesGIF()
-        for shelf in coordinator.shelves { shelf.discard() }
-        try? FileManager.default.removeItem(at: sampleFolder)
     }
 
     // MARK: hero.png
@@ -601,7 +603,6 @@ final class ReadmeImages {
         canvas.cursor(at: CGPoint(x: canvas.size.width - 50, y: middle + 40))
         canvas.menuBar()
         try writePNG(canvas.image(), named: "hero.png")
-        await settle()
     }
 
     // MARK: edge.gif
@@ -854,7 +855,6 @@ final class ReadmeImages {
 
     func makeFavoritesGIF() async throws {
         let shots = try await captureFavoritesShots()
-        await settle()
 
         // メニューバーの下の真ん中に、棚と一覧の高さをそろえて並べる
         let scene = GIFScene()

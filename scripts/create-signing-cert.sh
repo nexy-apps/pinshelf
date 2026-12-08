@@ -78,7 +78,7 @@ EOF
   -keyout "$WORK/key.pem" -out "$WORK/req.csr" -config "$WORK/req.cnf" 2>/dev/null
 /usr/bin/openssl ca -batch -selfsign -notext -config "$WORK/ca.cnf" -keyfile "$WORK/key.pem" \
   -in "$WORK/req.csr" -out "$WORK/cert.pem" -extensions ext -enddate "${NOT_AFTER}" 2>/dev/null
-# キーチェーンへ取り込むための一時の .p12（取り込んだら、一時フォルダごと消える。控えは別に書き出す）
+# キーチェーンへ取り込むための一時の .p12（取り込んだら、一時フォルダごと消える）
 /usr/bin/openssl pkcs12 -export -name "$NAME" \
   -inkey "$WORK/key.pem" -in "$WORK/cert.pem" -out "$WORK/cert.p12" -passout pass:import
 
