@@ -22,6 +22,8 @@ final class ShelfModel {
     private(set) var selection = ShelfSelection()
     /// 元に戻せる取り除きの数（見出しの「元に戻す」ボタンを出すため）
     private(set) var undoCount = 0
+    /// クリップボードに棚へ入れられるものがあるか（右クリックの「貼り付ける」の有効・無効に使う）
+    private(set) var canPaste = ClipboardImporter.hasContents()
 
     /// 中身が変わったときに呼ぶ（保存のため）
     @ObservationIgnored var onChange: (() -> Void)?
@@ -35,16 +37,24 @@ final class ShelfModel {
     /// 一覧が見えている範囲（見出しなどを押したときに、隠れたものをつかまないため）
     @ObservationIgnored var itemsArea: CGRect = .zero
 
-    /// ファイルのブックマーク
+    /// 取り出すときに使うブックマーク
     @ObservationIgnored private var bookmarks: [ShelfItem.ID: Data] = [:]
     /// アクセスを開いているファイル（棚から外すときに閉じる）
     @ObservationIgnored private var accessedURLs: [ShelfItem.ID: URL] = [:]
     /// 元に戻すために覚えておく、取り除いたもの（新しいものが後ろ）
     @ObservationIgnored private var undoStack: [(removal: ShelfRemoval, bookmarks: [ShelfItem.ID: Data])] = []
     @ObservationIgnored private let bookmarkCoding: any BookmarkCoding
+    /// ほかのアプリへ取り出したあと、元の場所からなくなったかを確かめているファイルの ID
+    @ObservationIgnored private var pendingDragOutFileIDs: Set<ShelfItem.ID> = []
+    /// 取り出し後のファイル確認タスク
+    @ObservationIgnored private nonisolated(unsafe) var dragOutCheckTask: Task<Void, Never>?
 
     init(bookmarkCoding: any BookmarkCoding = SystemBookmarkCoding()) {
         self.bookmarkCoding = bookmarkCoding
+    }
+
+    deinit {
+        dragOutCheckTask?.cancel()
     }
 
     var items: [ShelfItem] { shelf.items }
@@ -75,6 +85,14 @@ final class ShelfModel {
         return true
     }
 
+    /// クリップボードに棚へ入れられるものがあるかを確かめ直す（右クリックの「貼り付ける」の有効・無効を合わせる）
+    func refreshCanPaste() {
+        let hasContents = ClipboardImporter.hasContents()
+        if canPaste != hasContents {
+            canPaste = hasContents
+        }
+    }
+
     /// クリップボードの中身を、この棚に貼り付ける（⌘V・右クリックの「貼り付け」）
     @discardableResult
     func pasteFromClipboard() -> Bool {
@@ -100,10 +118,6 @@ final class ShelfModel {
     }
 
     // MARK: - 取り除く・元に戻す
-
-    func removeAll() {
-        removeItems(withIDs: Set(items.map(\.id)))
-    }
 
     /// 選んでいるものを棚から外す
     func removeSelected() {
@@ -201,20 +215,19 @@ final class ShelfModel {
         return result
     }
 
-    /// ほかの棚から移す・複製する（ファイルのブックマークも引き継ぐ）
+    /// ほかの棚から移す・複製する（ロック・スタック・ブックマークも引き継ぐ）
     func receive(_ items: [ShelfItem], bookmarks sourceBookmarks: [ShelfItem.ID: Data]) {
-        let added = shelf.add(items.map(\.content), stacked: behavior.stackMultipleDrops)
-        for newItem in added {
-            guard case .file(let url) = newItem.content else { continue }
-            let original = items.first { $0.content == newItem.content }
-            if let original, let bookmark = sourceBookmarks[original.id] {
-                bookmarks[newItem.id] = bookmark
+        let added = shelf.append(items)
+        for item in added {
+            guard case .file(let url) = item.content else { continue }
+            if let bookmark = sourceBookmarks[item.id] {
+                bookmarks[item.id] = bookmark
             } else if let bookmark = bookmarkCoding.makeBookmark(for: url) {
-                bookmarks[newItem.id] = bookmark
+                bookmarks[item.id] = bookmark
             }
             // 元の棚が外してアクセスを閉じても使えるよう、この棚でもアクセスを開いておく
             if url.startAccessingSecurityScopedResource() {
-                accessedURLs[newItem.id] = url
+                accessedURLs[item.id] = url
             }
         }
         if !added.isEmpty { onChange?() }
@@ -251,11 +264,17 @@ final class ShelfModel {
 
         let fileIDs = Set(taken.filter { if case .file = $0.content { true } else { false } }.map(\.id))
         guard !fileIDs.isEmpty else { return }
-        Task {
+        pendingDragOutFileIDs.formUnion(fileIDs)
+        dragOutCheckTask?.cancel()
+        dragOutCheckTask = Task { [weak self] in
             for delay in [Duration.milliseconds(300), .seconds(1), .seconds(3)] {
                 try? await Task.sleep(for: delay)
-                checkFilesAfterDragOut(fileIDs)
+                guard !Task.isCancelled, let self else { return }
+                self.checkFilesAfterDragOut(self.pendingDragOutFileIDs)
             }
+            guard !Task.isCancelled, let self else { return }
+            self.pendingDragOutFileIDs.removeAll()
+            self.dragOutCheckTask = nil
         }
     }
 
@@ -369,6 +388,9 @@ final class ShelfModel {
 
     /// 開いているアクセスをすべて閉じる（棚を閉じるとき）
     func releaseAccess() {
+        dragOutCheckTask?.cancel()
+        dragOutCheckTask = nil
+        pendingDragOutFileIDs.removeAll()
         for url in accessedURLs.values {
             url.stopAccessingSecurityScopedResource()
         }

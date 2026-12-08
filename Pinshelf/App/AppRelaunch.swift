@@ -34,15 +34,19 @@ enum AppRelaunch {
         }
     }
 
-    /// 開き直したときは、前の Pinshelf が終わるまで待つ（ふつうに開いたときは、すぐ戻る）
-    @MainActor
-    static func waitForPreviousInstance() async {
+    /// 起動の引数から、終了を待つ相手のプロセス番号を取り出す（開き直したときだけ値が入る）
+    static var previousInstancePID: pid_t? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: waitArgument),
               index + 1 < arguments.count,
               let pid = pid_t(arguments[index + 1])
-        else { return }
+        else { return nil }
+        return pid
+    }
 
+    /// 開き直したときは、前の Pinshelf が終わるまで待つ
+    @MainActor
+    static func waitForPreviousInstance(pid: pid_t) async {
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: waitLimit)
         while let previous = NSRunningApplication(processIdentifier: pid), !previous.isTerminated {

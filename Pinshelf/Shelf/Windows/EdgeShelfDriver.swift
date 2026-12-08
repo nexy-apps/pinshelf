@@ -34,6 +34,12 @@ final class EdgeShelfDriver {
     private var isPlacingNewShelf = false
     /// 今のドラッグで新しく出した棚を、最初から開いて出したか（たたんでおかない設定のとき）
     private var openedUnfolded = false
+    /// ドラッグ終了後の片付けタスク
+    private nonisolated(unsafe) var settleTask: Task<Void, Never>?
+
+    deinit {
+        settleTask?.cancel()
+    }
 
     // MARK: - ドラッグ中
 
@@ -43,6 +49,9 @@ final class EdgeShelfDriver {
         anchorY = point.y
         mayOpenNewShelf = false
         isPlacingNewShelf = false
+        openedUnfolded = false
+        settleTask?.cancel()
+        settleTask = nil
         guard let current = NSScreen.containing(point) else { return }
         screen = current
         // 画面端の棚がすでにあれば、ほかのしまった棚と同じく、置いてある場所で帯の近くに来たら開く（ここでは何もしない）
@@ -67,8 +76,10 @@ final class EdgeShelfDriver {
         mayOpenNewShelf = false
         isPlacingNewShelf = false
         // ドロップの読み込みを待ってから片付ける
-        Task {
+        settleTask?.cancel()
+        settleTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled, let self else { return }
             self.settleAfterDrag()
         }
     }
@@ -144,15 +155,20 @@ final class EdgeShelfDriver {
 
     /// ドラッグが終わった: 何も置かれなかった空の棚は閉じる（ポインタが棚の上にあるうちは、離れるまで待つ）
     private func settleAfterDrag() {
-        guard !isDragging, let shelf else { return }
+        guard !isDragging, let shelf else {
+            settleTask = nil
+            return
+        }
         guard shelf.model.isSettled else {
             // まだ読み込み中なら少し待つ
-            Task {
+            settleTask = Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(200))
+                guard !Task.isCancelled, let self else { return }
                 self.settleAfterDrag()
             }
             return
         }
+        settleTask = nil
         let isPointerInside = shelf.state.isUnfolded && shelf.panel.frame.contains(NSEvent.mouseLocation)
         if shelf.model.isEmpty, !shelf.state.isFavorite, !isPointerInside {
             shelf.close()
@@ -192,12 +208,12 @@ final class EdgeShelfDriver {
 
     /// ポインタのある画面の、出してよい端にしまってある既存の棚のうち、帯がポインタの高さにいちばん近いもの
     private func nearestExisting(near point: CGPoint) -> ShelfController? {
-        guard let current = NSScreen.containing(point) ?? NSScreen.main else { return nil }
+        guard let current = NSScreen.containing(point) else { return nil }
         return Self.nearest(existing(on: current), toY: point.y)
     }
 
     private func openForInbox(near point: CGPoint) -> ShelfController? {
-        guard let current = NSScreen.containing(point) ?? NSScreen.main else { return nil }
+        guard let current = NSScreen.containing(point) else { return nil }
         screen = current
         anchorY = point.y
         edge = EdgeGeometry.edge(forCursor: point, in: current.frame, preference: settings.edgePreference)

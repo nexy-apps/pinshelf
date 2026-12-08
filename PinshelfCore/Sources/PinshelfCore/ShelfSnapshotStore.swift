@@ -2,7 +2,7 @@ import Foundation
 
 /// 棚の保存内容を JSON ファイルに読み書きする
 public struct ShelfSnapshotStore: Sendable {
-    public let fileURL: URL
+    let fileURL: URL
 
     public init(fileURL: URL) {
         self.fileURL = fileURL
@@ -53,10 +53,10 @@ public struct ShelfSnapshotStore: Sendable {
     }
 
     /// 脇へ移した読めなかったファイルを、いくつまで残すか（何度も壊れても、たまり続けないように）
-    public static let unreadableFileLimit = 3
+    static let unreadableFileLimit = 3
 
     /// 脇へ移した読めなかったファイルのうち、新しいものから limit 個を残して、古いものを消す
-    public func removeOldUnreadableFiles(keeping limit: Int = unreadableFileLimit) {
+    func removeOldUnreadableFiles(keeping limit: Int = unreadableFileLimit) {
         let folder = fileURL.deletingLastPathComponent()
         let prefix = fileURL.deletingPathExtension().lastPathComponent + ".broken-"
         guard let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { return }

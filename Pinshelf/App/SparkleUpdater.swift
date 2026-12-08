@@ -31,7 +31,7 @@ final class SparkleUpdater: NSObject, AppUpdateService, SPUUpdaterDelegate, SPUS
     /// （鍵を作る前のビルド・自分でビルドしたもの。Sparkle に始めさせると、設定の不備の警告が出るため）。
     static func start(updates: AppUpdates) -> SparkleUpdater? {
         guard hasPublicKey else {
-            logger.info("Updates are disabled: SUPublicEDKey is empty in this build")
+            logger.info("更新の機能は無効です: このビルドでは SUPublicEDKey が空です")
             return nil
         }
         let updater = SparkleUpdater(updates: updates)
@@ -56,7 +56,7 @@ final class SparkleUpdater: NSObject, AppUpdateService, SPUUpdaterDelegate, SPUS
         do {
             try updater.start()
         } catch {
-            Self.logger.error("Could not start the updater: \(error.localizedDescription, privacy: .public)")
+            Self.logger.error("更新の仕組みを始められませんでした: \(error.localizedDescription, privacy: .public)")
             return false
         }
         self.updater = updater
@@ -111,7 +111,7 @@ final class SparkleUpdater: NSObject, AppUpdateService, SPUUpdaterDelegate, SPUS
     /// 更新の画面で選んだ。「このバージョンをスキップ」のときだけ印を消す
     /// （「あとで通知」・閉じたときは、まだ入れていないので残す。入れたときは、新しい版で開き直したときに AppUpdates が消す）
     func updater(_ updater: SPUUpdater, userDidMake choice: SPUUserUpdateChoice, forUpdate updateItem: SUAppcastItem, state: SPUUserUpdateState) {
-        Self.logger.notice("User choice for version \(updateItem.displayVersionString, privacy: .public): \(Self.describe(choice), privacy: .public)")
+        Self.logger.notice("版 \(updateItem.displayVersionString, privacy: .public) の選択: \(Self.describe(choice), privacy: .public)")
         if choice == .skip {
             updates.clearPendingUpdate()
         }
@@ -119,10 +119,10 @@ final class SparkleUpdater: NSObject, AppUpdateService, SPUUpdaterDelegate, SPUS
 
     private static func describe(_ choice: SPUUserUpdateChoice) -> String {
         switch choice {
-        case .skip: "skip"
-        case .install: "install"
-        case .dismiss: "dismiss"
-        @unknown default: "unknown"
+        case .skip: "スキップ"
+        case .install: "インストール"
+        case .dismiss: "あとで"
+        @unknown default: "不明"
         }
     }
 
@@ -137,8 +137,8 @@ final class SparkleUpdater: NSObject, AppUpdateService, SPUUpdaterDelegate, SPUS
 
     func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
         // どう知らせたかを記録に残す（自動で見つけたときに、画面を割り込ませていないことを、あとから確かめられるように）
-        let notice = handleShowingUpdate ? "showing the update window" : "showing the menu bar badge"
-        Self.logger.notice("Found version \(update.displayVersionString, privacy: .public): \(notice, privacy: .public)")
+        let notice = handleShowingUpdate ? "更新の画面を表示" : "メニューバーの印で通知"
+        Self.logger.notice("新しい版 \(update.displayVersionString, privacy: .public) を検出: \(notice, privacy: .public)")
         if handleShowingUpdate {
             // Sparkle が更新の画面を出す（メニューから確かめたとき）。出している間は Dock に出す
             DockIcon.hold(Self.dockHold)
@@ -161,10 +161,12 @@ private final class PacedUserDriver: NSObject, SPUUserDriver {
     /// 確認中の小窓を、少なくともこのあいだは出しておく
     private static let minimumCheckingDuration: Duration = .milliseconds(500)
 
-    /// 包む標準の画面（Sparkle は、メインスレッドからだけ呼ぶ。responds・forwardingTarget からも読むので、隔離の外に置く）
-    nonisolated(unsafe) private let standard: SPUStandardUserDriver
+    /// 包む標準の画面（Sparkle はメインスレッドからだけ呼ぶ。responds・forwardingTarget からも参照できるよう隔離を外す）
+    private nonisolated let standard: SPUStandardUserDriver
     /// 確認中の小窓を出した時刻（出していなければ nil）
     private var checkingShownAt: ContinuousClock.Instant?
+    /// 最小表示時間を待つための遅延表示タスク
+    private var pendingShow: Task<Void, Never>?
 
     init(standard: SPUStandardUserDriver) {
         self.standard = standard
@@ -184,10 +186,12 @@ private final class PacedUserDriver: NSObject, SPUUserDriver {
     // MARK: 確認中の小窓と、その結果
 
     func showUserInitiatedUpdateCheck(cancellation: @escaping () -> Void) {
+        cancelPendingShow()
         checkingShownAt = .now
         // 取りやめたら、待つ理由もなくなる（あとで自動で確かめたときの結果を、待たせないように）
         standard.showUserInitiatedUpdateCheck { [weak self] in
             self?.checkingShownAt = nil
+            self?.cancelPendingShow()
             cancellation()
         }
     }
@@ -213,6 +217,7 @@ private final class PacedUserDriver: NSObject, SPUUserDriver {
     /// 確認中の小窓を出してから minimumCheckingDuration たっていなければ、足りない分だけ待ってから show を呼ぶ
     /// （小窓を出していないとき＝自動で確かめたとき・時間が足りているときは、すぐに呼ぶ）
     private func afterMinimumChecking(_ show: @escaping () -> Void) {
+        cancelPendingShow()
         guard let shownAt = checkingShownAt else {
             show()
             return
@@ -223,10 +228,17 @@ private final class PacedUserDriver: NSObject, SPUUserDriver {
             show()
             return
         }
-        Task { @MainActor in
+        pendingShow = Task { [weak self] in
             try? await Task.sleep(for: remaining)
+            guard !Task.isCancelled, let self else { return }
+            self.pendingShow = nil
             show()
         }
+    }
+
+    private func cancelPendingShow() {
+        pendingShow?.cancel()
+        pendingShow = nil
     }
 
     // MARK: そのまま標準の画面に任せるもの
@@ -280,6 +292,8 @@ private final class PacedUserDriver: NSObject, SPUUserDriver {
     }
 
     func dismissUpdateInstallation() {
+        checkingShownAt = nil
+        cancelPendingShow()
         standard.dismissUpdateInstallation()
     }
 }

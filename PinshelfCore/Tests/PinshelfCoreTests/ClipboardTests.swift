@@ -19,15 +19,20 @@ struct ClipboardFilesTests {
         #expect(ClipboardFiles.uniqueName(name, existing: [name]) == "クリップボード 2026-11-18 17.26.40 2.png")
         #expect(ClipboardFiles.uniqueName(name, existing: [name, "クリップボード 2026-11-18 17.26.40 2.png"])
             == "クリップボード 2026-11-18 17.26.40 3.png")
+        // 拡張子がない名前でも末尾にドットを付けない
+        #expect(ClipboardFiles.uniqueName("メモ", existing: ["メモ"]) == "メモ 2")
+        #expect(ClipboardFiles.uniqueName("メモ", existing: ["メモ", "メモ 2"]) == "メモ 3")
     }
 
     @Test("どの棚にも置いていないファイルだけを片付ける")
     func unreferenced() {
         let folder = URL(fileURLWithPath: "/tmp/Pinshelf/Clipboard")
-        let kept = folder.appending(path: "a.png")
-        let stale = folder.appending(path: "b.png")
-        let result = ClipboardFiles.unreferenced([kept, stale], referencedPaths: [kept.path])
-        #expect(result == [stale])
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let kept = (url: folder.appending(path: "a.png"), modified: now)
+        let stale = (url: folder.appending(path: "b.png"), modified: now)
+        let plan = ClipboardFiles.cleanUpPlan([kept, stale], referencedPaths: [kept.url.path], now: now, gracePeriod: 0)
+        #expect(plan.removable == [stale.url])
+        #expect(plan.waiting.isEmpty)
     }
 
     @Test("入れたばかりの画像は、どの棚にも置いていなくても 1 分は残す")

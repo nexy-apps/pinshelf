@@ -106,10 +106,10 @@ private struct ShelfSizeEditor: View {
         LabeledContent {
             HStack(spacing: 6) {
                 dimensionField("幅", value: $width, range: Double(ShelfSizing.minimumSize.width)...Double(ShelfSizing.maximumSize.width))
-                Text("×")
+                Text(verbatim: "×")
                     .foregroundStyle(.secondary)
                 dimensionField("高さ", value: $height, range: Double(ShelfSizing.minimumSize.height)...Double(ShelfSizing.maximumSize.height))
-                Text("pt")
+                Text(verbatim: "pt")
                     .foregroundStyle(.secondary)
             }
         } label: {

@@ -5,17 +5,22 @@ import SwiftUI
 //
 // 画面には、いまの言語に訳した言葉を出す。不具合・改善の依頼の報告には、訳す前の日本語を使う（SettingsOption の reportName）
 
+/// 訳さずにそのまま出す記号・言語名などを LocalizedStringResource に包む（翻訳表へ書き出さないため）
+private func verbatimResource(_ text: String) -> LocalizedStringResource {
+    LocalizedStringResource(stringLiteral: text)
+}
+
 extension InboxDestination {
     var title: LocalizedStringResource {
         switch self {
-        case .newShelf: "新しい棚を開く"
-        case .edgeShelf: "画面の端の棚に入れる"
+        case .newShelf: "新しい棚"
+        case .edgeShelf: "画面の端の棚"
         }
     }
 
     var explanation: LocalizedStringResource {
         switch self {
-        case .newShelf: "新しい棚を開いて、そこに入れます（アイコンに落としたときはアイコンのすぐ下に、ショートカットのときはカーソルの位置に開きます）。"
+        case .newShelf: "新しい棚を開いて、そこに入れます（アイコンに落としたときはアイコンのすぐ下に、ショートカットのときはポインタの位置に開きます）。"
         case .edgeShelf: "画面の端の棚に入れ、入ったことが分かるよう、少しのあいだ開きます（画面の端に棚がなければ、新しく出します）。"
         }
     }
@@ -24,7 +29,7 @@ extension InboxDestination {
 extension EdgePreference {
     var title: LocalizedStringResource {
         switch self {
-        case .nearest: "カーソルに近いほう"
+        case .nearest: "ポインタに近いほう"
         case .left: "左端"
         case .right: "右端"
         }
@@ -46,16 +51,14 @@ extension EdgeVerticalPosition {
         case .top: "上"
         case .middle: "中央"
         case .bottom: "下"
-        case .cursor: "カーソルの高さ"
+        case .cursor: "ポインタの高さ"
         }
     }
 
-    var explanation: LocalizedStringResource {
+    var explanation: LocalizedStringResource? {
         switch self {
-        case .top: "画面の端の上のほうに出します。"
-        case .middle: "画面の端の真ん中に出します。"
-        case .bottom: "画面の端の下のほうに出します。"
-        case .cursor: "出したドラッグの間は、帯がカーソルの高さについてきて、画面の端に近づくとその高さで開きます（開いたあとは動きません）。"
+        case .top, .middle, .bottom: nil
+        case .cursor: "出したドラッグの間は、帯がポインタの高さについてきて、画面の端に近づくとその高さで開きます（開いたあとは動きません）。"
         }
     }
 }
@@ -64,20 +67,20 @@ extension TriggerModifier {
     var title: LocalizedStringResource {
         switch self {
         case .none: "使わない"
-        case .shift: "⇧ Shift"
-        case .control: "⌃ Control"
-        case .command: "⌘ Command"
+        case .shift: verbatimResource("⇧ Shift")
+        case .control: verbatimResource("⌃ Control")
+        case .command: verbatimResource("⌘ Command")
         }
     }
 
-    var explanation: LocalizedStringResource {
+    var explanation: LocalizedStringResource? {
         switch self {
         case .none:
-            "キーでは棚を出しません。"
+            nil
         case .shift, .control:
-            "ドラッグ中にこのキーだけを押すと、カーソルの位置に棚が出ます。振らなくても出せます（マウスを振って出すのをオフにしていても、除外するアプリの中でも使えます）。"
+            "ドラッグ中にこのキーだけを押すと、ポインタの位置に棚が出ます。振らなくても出せます（マウスを振って出すのをオフにしていても、除外するアプリの中でも使えます）。"
         case .command:
-            "ドラッグ中に ⌘ だけを押すと、カーソルの位置に棚が出ます。⌘ は Finder で「移動」を選ぶキーでもあるので、落とすときに押したままだと移動になります。⇧ か ⌃ がおすすめです。"
+            "ドラッグ中に ⌘ だけを押すと、ポインタの位置に棚が出ます。⌘ は Finder で「移動」を選ぶキーでもあるので、落とすときに押したままだと移動になります。⇧ か ⌃ がおすすめです。"
         }
     }
 }
@@ -105,7 +108,7 @@ extension ClipboardShortcut {
         switch self {
         case .off: "使わない"
         // キーの記号は訳さない
-        default: LocalizedStringResource(stringLiteral: symbol)
+        default: verbatimResource(symbol)
         }
     }
 
@@ -122,8 +125,8 @@ extension AppLanguage {
         switch self {
         case .automatic: "自動"
         // 言語の名前は、その言語のまま出す（どちらの画面でも同じ）
-        case .japanese: "日本語"
-        case .english: "English"
+        case .japanese: verbatimResource("日本語")
+        case .english: verbatimResource("English")
         }
     }
 }

@@ -29,21 +29,22 @@ struct ShelfTests {
     @Test("同じ URL でもファイルとリンクは別のものとして扱う")
     func fileAndLinkAreDifferent() {
         var shelf = Shelf()
-        let link = URL(string: "https://example.com/a.png")!
-        shelf.add([.link(link), .link(link), .text("https://example.com/a.png")])
-        #expect(shelf.items.count == 2)
+        let fileLink = URL(fileURLWithPath: "/Users/test/Desktop/a.png")
+        let webLink = URL(string: "https://example.com/a.png")!
+        shelf.add([.file(fileLink), .link(fileLink), .link(webLink), .link(webLink), .text("https://example.com/a.png")])
+        #expect(shelf.items.count == 4)
     }
 
     @Test("1 つ取り除く・すべて取り除く")
     func remove() {
         var shelf = Shelf()
         shelf.add([.file(fileA), .file(fileB)])
-        shelf.remove(id: shelf.items[0].id)
+        shelf.remove(ids: [shelf.items[0].id])
         #expect(shelf.items.map(\.content) == [.file(fileB)])
         shelf.add([.text("a"), .text("b")])
         shelf.remove(ids: Set(shelf.items.filter { $0.content != .text("b") }.map(\.id)))
         #expect(shelf.items.map(\.content) == [.text("b")])
-        shelf.removeAll()
+        shelf.remove(ids: Set(shelf.items.map(\.id)))
         #expect(shelf.isEmpty)
     }
 }
@@ -55,9 +56,33 @@ struct TriggerSettingsTests {
         let settings = TriggerSettings(reading: { _ in nil })
         #expect(settings == .defaults)
         #expect(settings.triggerMode == .both)
+        #expect(settings.edgePreference == .nearest)
+        #expect(settings.edgeRevealTiming == .onDragStart)
         #expect(settings.shakeSensitivity == .light)
         #expect(settings.triggerModifier == .shift)
         #expect(settings.edgeVerticalPosition == .cursor)
+    }
+
+    @Test("UserDefaults から設定を読み込める")
+    func readsFromUserDefaults() throws {
+        let suite = "TriggerSettingsTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        defaults.set("shake", forKey: TriggerSettings.Key.triggerMode)
+        defaults.set("right", forKey: TriggerSettings.Key.edgePreference)
+        defaults.set("onApproach", forKey: TriggerSettings.Key.edgeRevealTiming)
+        defaults.set("firm", forKey: TriggerSettings.Key.shakeSensitivity)
+        defaults.set("command", forKey: TriggerSettings.Key.triggerModifier)
+        defaults.set("bottom", forKey: TriggerSettings.Key.edgeVerticalPosition)
+
+        let settings = TriggerSettings(defaults: defaults)
+        #expect(settings.triggerMode == .shake)
+        #expect(settings.edgePreference == .right)
+        #expect(settings.edgeRevealTiming == .onApproach)
+        #expect(settings.shakeSensitivity == .firm)
+        #expect(settings.triggerModifier == .command)
+        #expect(settings.edgeVerticalPosition == .bottom)
     }
 
     @Test("保存した値を読み、壊れた値は初期値にする")

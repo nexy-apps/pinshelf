@@ -92,6 +92,7 @@ struct ShelfSizingTests {
         #expect(ShelfSizing.defaultSize(for: .floating) == CGSize(width: 180, height: 180))
         // はじめの大きさは、いちばん小さい大きさより小さくない
         #expect(ShelfSizing.clamped(ShelfSizing.defaultSize(for: .docked)) == ShelfSizing.defaultSize(for: .docked))
+        #expect(ShelfSizing.clamped(ShelfSizing.defaultSize(for: .floating)) == ShelfSizing.defaultSize(for: .floating))
     }
 
     @Test("縁のつかめる範囲: 角を辺より先に見つける。真ん中ではつかまない")
@@ -119,50 +120,64 @@ struct ShelfSizingTests {
         #expect(ShelfSizing.resizeDirections(for: .leading, size: CGSize(width: 260, height: ShelfSizing.minimumSize.height)) == .both)
     }
 
-    @Test("最後に変えた大きさを、棚の種類ごとに覚える")
-    func remember() throws {
+    private func withTemporaryDefaults(_ body: (UserDefaults) throws -> Void) throws {
         let suite = "ShelfSizingTests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
+        try body(defaults)
+    }
 
-        #expect(ShelfSizing.remembered(.docked, defaults: defaults) == ShelfSizing.defaultSize(for: .docked))
-        ShelfSizing.remember(CGSize(width: 320, height: 480), for: .docked, defaults: defaults)
-        #expect(ShelfSizing.remembered(.docked, defaults: defaults) == CGSize(width: 320, height: 480))
-        #expect(ShelfSizing.remembered(.floating, defaults: defaults) == ShelfSizing.defaultSize(for: .floating))
+    @Test("最後に変えた大きさを、棚の種類ごとに覚える")
+    func remember() throws {
+        try withTemporaryDefaults { defaults in
+            #expect(ShelfSizing.remembered(.docked, defaults: defaults) == ShelfSizing.defaultSize(for: .docked))
+            ShelfSizing.remember(CGSize(width: 320, height: 480), for: .docked, defaults: defaults)
+            #expect(ShelfSizing.remembered(.docked, defaults: defaults) == CGSize(width: 320, height: 480))
+            #expect(ShelfSizing.remembered(.floating, defaults: defaults) == ShelfSizing.defaultSize(for: .floating))
 
-        // 小さすぎる大きさは、いちばん小さい大きさにして覚える
-        ShelfSizing.remember(CGSize(width: 10, height: 10), for: .floating, defaults: defaults)
-        #expect(ShelfSizing.remembered(.floating, defaults: defaults) == ShelfSizing.minimumSize)
+            // 小さすぎる大きさは、いちばん小さい大きさにして覚える
+            ShelfSizing.remember(CGSize(width: 10, height: 10), for: .floating, defaults: defaults)
+            #expect(ShelfSizing.remembered(.floating, defaults: defaults) == ShelfSizing.minimumSize)
 
-        // はじめの大きさに戻せる
-        ShelfSizing.resetRemembered(.docked, defaults: defaults)
-        #expect(ShelfSizing.remembered(.docked, defaults: defaults) == ShelfSizing.defaultSize(for: .docked))
+            // はじめの大きさに戻せる
+            ShelfSizing.resetRemembered(.docked, defaults: defaults)
+            #expect(ShelfSizing.remembered(.docked, defaults: defaults) == ShelfSizing.defaultSize(for: .docked))
+        }
     }
 
     @Test("設定画面で幅・高さを別々に変えても読める（範囲の外の値は収める）")
     func separateKeys() throws {
-        let suite = "ShelfSizingTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        try withTemporaryDefaults { defaults in
+            defaults.set(400.0, forKey: ShelfSizing.widthKey(for: .floating))
+            defaults.set(5000.0, forKey: ShelfSizing.heightKey(for: .floating))
+            #expect(ShelfSizing.remembered(.floating, defaults: defaults) == CGSize(width: 400, height: ShelfSizing.maximumSize.height))
 
-        defaults.set(400.0, forKey: ShelfSizing.widthKey(for: .floating))
-        defaults.set(5000.0, forKey: ShelfSizing.heightKey(for: .floating))
-        #expect(ShelfSizing.remembered(.floating, defaults: defaults) == CGSize(width: 400, height: ShelfSizing.maximumSize.height))
-
-        // 幅だけを変えたときは、高さははじめの大きさ
-        defaults.set(320.0, forKey: ShelfSizing.widthKey(for: .docked))
-        #expect(ShelfSizing.remembered(.docked, defaults: defaults) == CGSize(width: 320, height: ShelfSizing.defaultSize(for: .docked).height))
+            // 幅だけを変えたときは、高さははじめの大きさ
+            defaults.set(320.0, forKey: ShelfSizing.widthKey(for: .docked))
+            #expect(ShelfSizing.remembered(.docked, defaults: defaults) == CGSize(width: 320, height: ShelfSizing.defaultSize(for: .docked).height))
+        }
     }
 
     @Test("前の形式（配列）で覚えた大きさを、今の形式に移す")
     func migratesLegacy() throws {
-        let suite = "ShelfSizingTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        try withTemporaryDefaults { defaults in
+            defaults.set([320.0, 480.0], forKey: "shelfSize.edge")
+            defaults.set([260.0, 260.0], forKey: "shelfSize.floating")
+            ShelfSizing.migrateLegacyValues(defaults: defaults)
+            #expect(ShelfSizing.remembered(.docked, defaults: defaults) == CGSize(width: 320, height: 480))
+            #expect(ShelfSizing.remembered(.floating, defaults: defaults) == CGSize(width: 260, height: 260))
+            #expect(defaults.object(forKey: "shelfSize.edge") == nil)
+            #expect(defaults.object(forKey: "shelfSize.floating") == nil)
 
-        defaults.set([320.0, 480.0], forKey: "shelfSize.edge")
-        ShelfSizing.migrateLegacyValues(defaults: defaults)
-        #expect(ShelfSizing.remembered(.docked, defaults: defaults) == CGSize(width: 320, height: 480))
-        #expect(defaults.object(forKey: "shelfSize.edge") == nil)
+            // すでに新しい形式のキーがあるときは上書きせず、壊れた配列は無視して旧キーを消す
+            ShelfSizing.remember(CGSize(width: 400, height: 500), for: .docked, defaults: defaults)
+            defaults.set([200.0, 200.0], forKey: "shelfSize.edge")
+            defaults.set([100.0], forKey: "shelfSize.floating")
+            ShelfSizing.migrateLegacyValues(defaults: defaults)
+            #expect(ShelfSizing.remembered(.docked, defaults: defaults) == CGSize(width: 400, height: 500))
+            #expect(ShelfSizing.remembered(.floating, defaults: defaults) == CGSize(width: 260, height: 260))
+            #expect(defaults.object(forKey: "shelfSize.edge") == nil)
+            #expect(defaults.object(forKey: "shelfSize.floating") == nil)
+        }
     }
 }

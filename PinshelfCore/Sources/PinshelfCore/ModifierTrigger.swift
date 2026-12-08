@@ -10,7 +10,7 @@ public enum TriggerModifier: String, CaseIterable, Sendable {
     case command
 
     /// そのキー（none なら空）
-    public var keys: ModifierKeys {
+    var keys: ModifierKeys {
         switch self {
         case .none: []
         case .shift: .shift
@@ -40,7 +40,7 @@ public struct ModifierKeys: OptionSet, Sendable, Hashable {
 /// - ドラッグを始めたときにもう押していたら、一度離してから押し直したときに知らせる
 ///   （⇧ を押しながら選んで、そのままドラッグしたときに出ないように）
 public struct ModifierTriggerDetector: Sendable {
-    public let trigger: TriggerModifier
+    let trigger: TriggerModifier
     /// 押していない状態を見たか（押したときに知らせてよいか）
     private var isArmed: Bool
     private var hasFired = false
@@ -48,7 +48,8 @@ public struct ModifierTriggerDetector: Sendable {
     /// - Parameter initial: ドラッグを始めたときに押していた修飾キー
     public init(trigger: TriggerModifier, initial: ModifierKeys) {
         self.trigger = trigger
-        isArmed = !Self.isPressed(trigger, in: initial)
+        // 開始時点で決めたキーが（単独・同時押しを問わず）押されていたら、一度離すまで反応しない
+        isArmed = initial.isDisjoint(with: trigger.keys)
     }
 
     /// 今押している修飾キーを伝える。棚を出すときに true を返す
@@ -59,7 +60,7 @@ public struct ModifierTriggerDetector: Sendable {
             hasFired = true
             return true
         }
-        // 決めたキーを離した（または、ほかのキーと一緒に押している）: 次に押したら知らせる
+        // 決めたキーを離した: 次に押したら知らせる
         if keys.isDisjoint(with: trigger.keys) {
             isArmed = true
         }

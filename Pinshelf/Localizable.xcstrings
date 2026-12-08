@@ -91,16 +91,6 @@
         }
       }
     },
-    "%lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld"
-          }
-        }
-      }
-    },
     "%lld 個" : {
       "localizations" : {
         "en" : {
@@ -123,7 +113,7 @@
         }
       }
     },
-    "%lld 個の棚をお気に入りから削除" : {
+    "%lld 個の棚をお気に入りから外す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -187,7 +177,7 @@
         }
       }
     },
-    "1 時間に 1 回、GitHub に新しい版がないかを確かめます。見つかると、メニューバーのアイコンの右下に下向きの矢印の印が付き、メニューのいちばん上から更新できます（画面には割り込みません）。オフにしても、メニューの「アップデートを確認…」でいつでも確かめられます。" : {
+    "1 時間に 1 回、GitHub に新しいバージョンがないかを確かめます。見つかると、メニューバーのアイコンの右下に下向きの矢印の印が付き、メニューのいちばん上からアップデートできます（画面には割り込みません）。オフにしても、メニューの「アップデートを確認…」でいつでも確かめられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -213,16 +203,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In 3 Days"
-          }
-        }
-      }
-    },
-    "English" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "English"
           }
         }
       }
@@ -327,106 +307,6 @@
         }
       }
     },
-    "pt" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pt"
-          }
-        }
-      }
-    },
-    "×" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "×"
-          }
-        }
-      }
-    },
-    "— %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "— %@"
-          }
-        }
-      }
-    },
-    "⇧ Shift" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⇧ Shift"
-          }
-        }
-      }
-    },
-    "⌃ Control" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌃ Control"
-          }
-        }
-      }
-    },
-    "⌘ Command" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌘ Command"
-          }
-        }
-      }
-    },
-    "⌘A" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌘A"
-          }
-        }
-      }
-    },
-    "⌘L" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌘L"
-          }
-        }
-      }
-    },
-    "⌘V" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌘V"
-          }
-        }
-      }
-    },
-    "⌘Z" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌘Z"
-          }
-        }
-      }
-    },
     "⌥ を押しながらドラッグ" : {
       "localizations" : {
         "en" : {
@@ -440,21 +320,9 @@
     "あと %lld 分で片付け" : {
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Clears in %lld min"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Clears in %lld min"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clears in %lld min"
           }
         }
       }
@@ -503,22 +371,22 @@
         }
       }
     },
-    "お気に入りから削除" : {
+    "お気に入りから外して閉じます（「最近閉じた棚」から開き直せます）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove from Favorites"
+            "value" : "Remove from favorites and close (reopen it from “Recently Closed Shelves”)."
           }
         }
       }
     },
-    "お気に入りから外して閉じる（「最近閉じた棚」から開き直せる）" : {
+    "お気に入りから外します（棚は、ふつうの棚として残ります）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove from favorites and close (reopen it from “Recently Closed Shelves”)"
+            "value" : "Remove from favorites (the shelf stays as a regular shelf)."
           }
         }
       }
@@ -529,16 +397,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove from Favorites"
-          }
-        }
-      }
-    },
-    "お気に入りから外す（棚は、ふつうの棚として残る）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove from favorites (the shelf stays as a regular shelf)"
           }
         }
       }
@@ -608,7 +466,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Favorite (keeps its contents when closed). Click to remove from favorites"
+            "value" : "Favorite (keeps its contents when closed). Click to remove from favorites."
           }
         }
       }
@@ -633,7 +491,7 @@
         }
       }
     },
-    "このビルドには、更新ファイルを確かめる鍵が入っていないので、アップデートの確認は使えません。" : {
+    "このビルドには、アップデートを確かめる鍵が入っていないので、アップデートの確認は使えません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -788,7 +646,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A stack shows as one item and can be taken out all at once. Right-click on the shelf to split a stack or to stack items later."
+            "value" : "A stack shows as one item and can be dragged out all at once. Right-click on the shelf to split a stack or to stack items later."
           }
         }
       }
@@ -833,6 +691,16 @@
         }
       }
     },
+    "アップデートを自動で確かめる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatically check for updates"
+          }
+        }
+      }
+    },
     "アプリを追加" : {
       "localizations" : {
         "en" : {
@@ -868,7 +736,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When off, items you take out as a copy stay on the shelf. Items you move out (so they’re gone from their original place) are always removed from the shelf. Locked items (right-click or ⌘L) stay on the shelf either way."
+            "value" : "When off, items you drag out as a copy stay on the shelf. Items you move out (so they’re gone from their original place) are always removed from the shelf. Locked items (right-click or ⌘L) stay on the shelf either way."
           }
         }
       }
@@ -899,46 +767,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cut"
-          }
-        }
-      }
-    },
-    "カーソルに近いほう" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Closer to the pointer"
-          }
-        }
-      }
-    },
-    "カーソルの位置に出す" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show at the Pointer"
-          }
-        }
-      }
-    },
-    "カーソルの高さ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pointer height"
-          }
-        }
-      }
-    },
-    "キーでは棚を出しません。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The key doesn’t bring up a shelf."
           }
         }
       }
@@ -998,7 +826,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove items from the shelf when taken out as a copy"
+            "value" : "Remove items from the shelf when dragged out as a copy"
           }
         }
       }
@@ -1008,7 +836,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take out as a copy"
+            "value" : "Drag out as a copy"
           }
         }
       }
@@ -1063,7 +891,7 @@
         }
       }
     },
-    "ダブルクリックで出す・右クリックでお気に入りから削除" : {
+    "ダブルクリックで出す・右クリックでお気に入りから外す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1133,7 +961,7 @@
         }
       }
     },
-    "ドラッグ中に ⌘ だけを押すと、カーソルの位置に棚が出ます。⌘ は Finder で「移動」を選ぶキーでもあるので、落とすときに押したままだと移動になります。⇧ か ⌃ がおすすめです。" : {
+    "ドラッグ中に ⌘ だけを押すと、ポインタの位置に棚が出ます。⌘ は Finder で「移動」を選ぶキーでもあるので、落とすときに押したままだと移動になります。⇧ か ⌃ がおすすめです。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1143,7 +971,7 @@
         }
       }
     },
-    "ドラッグ中にこのキーだけを押すと、カーソルの位置に棚が出ます。振らなくても出せます（マウスを振って出すのをオフにしていても、除外するアプリの中でも使えます）。" : {
+    "ドラッグ中にこのキーだけを押すと、ポインタの位置に棚が出ます。振らなくても出せます（マウスを振って出すのをオフにしていても、除外するアプリの中でも使えます）。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1153,7 +981,7 @@
         }
       }
     },
-    "ドラッグ中にマウスを左右（または上下）に振ると、カーソルの位置に棚が出ます。" : {
+    "ドラッグ中にマウスを左右（または上下）に振ると、ポインタの位置に棚が出ます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1209,6 +1037,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A shelf doesn’t close while the pointer is over it, and closes once the pointer leaves (until then, ⌘Z brings items back). Favorite shelves stay even when empty. A shelf that appeared during a drag closes if nothing was dropped on it, regardless of this setting."
+          }
+        }
+      }
+    },
+    "ポインタに近いほう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closer to the pointer"
+          }
+        }
+      }
+    },
+    "ポインタの位置に出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show at the Pointer"
+          }
+        }
+      }
+    },
+    "ポインタの高さ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pointer height"
           }
         }
       }
@@ -1318,7 +1176,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Locked (stays on the shelf when taken out)"
+            "value" : "Locked (stays on the shelf when dragged out)"
           }
         }
       }
@@ -1328,7 +1186,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lock (Keep on Shelf When Taken Out)"
+            "value" : "Lock (Keep on Shelf When Dragged Out)"
           }
         }
       }
@@ -1418,7 +1276,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Closes a floating shelf (one opened by shaking, the key, or the menu) when taking out or removing items leaves it with nothing. When off, it stays as an empty shelf."
+            "value" : "Closes a floating shelf (one opened by shaking, the key, or the menu) when dragging out or removing items leaves it with nothing. When off, it stays as an empty shelf."
           }
         }
       }
@@ -1428,7 +1286,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Closes an edge shelf when taking out or removing items leaves it with nothing, including shelves kept open with the header’s pin. When off, it stays as a strip showing 0 (or as an empty shelf if kept open)."
+            "value" : "Closes an edge shelf when dragging out or removing items leaves it with nothing, including shelves kept open with the header’s pin. When off, it stays as a strip showing 0 (or as an empty shelf if kept open)."
           }
         }
       }
@@ -1438,7 +1296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "End of Today (midnight)"
+            "value" : "End of Today (Midnight)"
           }
         }
       }
@@ -1463,7 +1321,17 @@
         }
       }
     },
-    "出したドラッグの間は、帯がカーソルの高さについてきて、画面の端に近づくとその高さで開きます（開いたあとは動きません）。" : {
+    "入れる棚を選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a Shelf"
+          }
+        }
+      }
+    },
+    "出したドラッグの間は、帯がポインタの高さについてきて、画面の端に近づくとその高さで開きます（開いたあとは動きません）。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1473,12 +1341,12 @@
         }
       }
     },
-    "出している棚を前に出す" : {
+    "出している棚を前に出します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bring the shown shelf to the front"
+            "value" : "Bring the shown shelf to the front."
           }
         }
       }
@@ -1488,7 +1356,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Showing"
+            "value" : "Triggers"
           }
         }
       }
@@ -1723,6 +1591,16 @@
         }
       }
     },
+    "新しい棚" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New shelf"
+          }
+        }
+      }
+    },
     "新しい棚に入れる" : {
       "localizations" : {
         "en" : {
@@ -1743,7 +1621,7 @@
         }
       }
     },
-    "新しい棚を開いて、そこに入れます（アイコンに落としたときはアイコンのすぐ下に、ショートカットのときはカーソルの位置に開きます）。" : {
+    "新しい棚を開いて、そこに入れます（アイコンに落としたときはアイコンのすぐ下に、ショートカットのときはポインタの位置に開きます）。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1763,16 +1641,6 @@
         }
       }
     },
-    "新しい版を自動で確かめる" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatically check for updates"
-          }
-        }
-      }
-    },
     "新しく開く棚の大きさです。棚は、画面の端にあるときと浮いているときの大きさを別々に持ち、しまう・浮かせると、その置き方の大きさに変わります。幅 %lld〜%lld、高さ %lld〜%lld pt。開いている棚の大きさは、棚の縁をつかんで変えます。" : {
       "localizations" : {
         "en" : {
@@ -1783,22 +1651,12 @@
         }
       }
     },
-    "日本語" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日本語"
-          }
-        }
-      }
-    },
     "時間が来たら、ロックしていないものを棚から自動で外します（ファイルは消しません。⌘Z と「最近閉じた棚」から戻せます）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When the time comes, unlocked items are removed from the shelf automatically (files are not deleted). You can bring them back with ⌘Z or from “Recently Closed Shelves.”"
+            "value" : "When the time comes, unlocked items are removed from the shelf automatically (files are not deleted). You can bring them back with ⌘Z or from “Recently Closed Shelves”."
           }
         }
       }
@@ -1853,16 +1711,6 @@
         }
       }
     },
-    "棚の … メニューの「お気に入り（閉じても残す）」で足せます。お気に入りの棚は、閉じても中身ごと残ります。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add one with “Favorite (Keep When Closed)” in a shelf’s … menu. Favorite shelves keep their contents even when closed."
-          }
-        }
-      }
-    },
     "棚の … メニューの「すべての棚」からも切り替えられます。" : {
       "localizations" : {
         "en" : {
@@ -1883,12 +1731,12 @@
         }
       }
     },
-    "棚のメニュー（名前・色・お気に入り・大きさ）" : {
+    "棚のメニュー（名前・色・お気に入り・メモ・自動で片付ける・大きさ）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shelf menu (name, color, favorite, size)"
+            "value" : "Shelf menu (name, color, favorite, note, auto clear, size)"
           }
         }
       }
@@ -1909,6 +1757,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Default Shelf Size"
+          }
+        }
+      }
+    },
+    "棚の見出しの ☆、または … メニューの「お気に入り（閉じても残す）」で足せます。お気に入りの棚は、閉じても中身ごと残ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add one with ☆ in a shelf’s header or “Favorite (Keep When Closed)” in its … menu. Favorite shelves keep their contents even when closed."
           }
         }
       }
@@ -2038,7 +1896,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock to Edge (or drag it to the screen edge, or double-click the header)"
+            "value" : "Dock to Screen Edge (or drag it to the screen edge, or double-click the header)"
           }
         }
       }
@@ -2063,22 +1921,12 @@
         }
       }
     },
-    "画面の端の上のほうに出します。" : {
+    "画面の端の棚" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appears near the top of the screen edge."
-          }
-        }
-      }
-    },
-    "画面の端の下のほうに出します。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appears near the bottom of the screen edge."
+            "value" : "Edge shelf"
           }
         }
       }
@@ -2099,16 +1947,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adds the items to the edge shelf and opens it briefly so you can see them arrive (if there’s no edge shelf, a new one appears)."
-          }
-        }
-      }
-    },
-    "画面の端の棚に入れる" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edge shelf"
           }
         }
       }
@@ -2139,16 +1977,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Edge Shelf"
-          }
-        }
-      }
-    },
-    "画面の端の真ん中に出します。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appears in the middle of the screen edge."
           }
         }
       }
@@ -2238,7 +2066,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adding and Taking Out"
+            "value" : "Adding and Dragging Out"
           }
         }
       }
@@ -2258,7 +2086,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Don’t show shelves automatically in"
+            "value" : "Apps to Exclude"
           }
         }
       }
@@ -2289,16 +2117,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Language"
-          }
-        }
-      }
-    },
-    "設定" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
           }
         }
       }
@@ -2403,32 +2221,32 @@
         }
       }
     },
-    "閉じたときの位置に、中身ごと開き直す" : {
+    "選んだものを棚から外す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reopen with its contents where it was closed"
+            "value" : "Remove selected items"
           }
         }
       }
     },
-    "閉じている棚を、閉じたときの場所に出す" : {
+    "閉じたときの位置に、中身ごと開き直します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show the closed shelf where it was when you closed it"
+            "value" : "Reopen with its contents where it was closed."
           }
         }
       }
     },
-    "閉じている棚を出す" : {
+    "閉じている棚を出します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show the closed shelf"
+            "value" : "Show the closed shelf."
           }
         }
       }

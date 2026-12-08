@@ -27,6 +27,13 @@ final class InternalShelfDrag {
         self.items = items
     }
 
+    /// ほかの棚へ中身を渡し、移動か複製かを記録する
+    func deliver(to target: ShelfModel) {
+        guard let source else { return }
+        target.receive(items, bookmarks: source.bookmarks(for: items))
+        result = Self.isCopyRequested ? .copied : .moved
+    }
+
     /// 今押している修飾キーで、移動か複製かを決める（⌥ で複製、それ以外は移動）
     static var isCopyRequested: Bool {
         NSEvent.modifierFlags.contains(.option)
@@ -44,13 +51,13 @@ struct ShelfDropDelegate: DropDelegate {
 
     private enum Source {
         case outside
-        case otherShelf(InternalShelfDrag, from: ShelfModel)
+        case otherShelf(InternalShelfDrag)
         case sameShelf
     }
 
     private var source: Source {
         guard let drag = InternalShelfDrag.current, let from = drag.source else { return .outside }
-        return from === model ? .sameShelf : .otherShelf(drag, from: from)
+        return from === model ? .sameShelf : .otherShelf(drag)
     }
 
     func validateDrop(info: DropInfo) -> Bool {
@@ -82,9 +89,8 @@ struct ShelfDropDelegate: DropDelegate {
         switch source {
         case .outside:
             return model.accept(info.itemProviders(for: ShelfModel.acceptedTypes))
-        case .otherShelf(let drag, let from):
-            model.receive(drag.items, bookmarks: from.bookmarks(for: drag.items))
-            drag.result = InternalShelfDrag.isCopyRequested ? .copied : .moved
+        case .otherShelf(let drag):
+            drag.deliver(to: model)
             return true
         case .sameShelf:
             return false
@@ -96,14 +102,16 @@ struct ShelfDropDelegate: DropDelegate {
 
 extension View {
     /// 棚にドロップできるようにし、重なっている間は枠を光らせる
-    func shelfDropTarget(model: ShelfModel, isTargeted: Binding<Bool>, cornerRadius: CGFloat) -> some View {
+    func shelfDropTarget(model: ShelfModel, isTargeted: Binding<Bool>, cornerRadius: CGFloat, showsHighlight: Bool = true) -> some View {
         onDrop(of: ShelfModel.acceptedTypes, delegate: ShelfDropDelegate(model: model, isTargeted: isTargeted))
         .overlay {
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .fill(Color.accentColor.opacity(isTargeted.wrappedValue ? 0.06 : 0))
-                .strokeBorder(Color.accentColor.opacity(isTargeted.wrappedValue ? 1 : 0), lineWidth: 2)
-                .allowsHitTesting(false)
-                .animation(.easeOut(duration: 0.15), value: isTargeted.wrappedValue)
+            if showsHighlight {
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .fill(Color.accentColor.opacity(isTargeted.wrappedValue ? 0.06 : 0))
+                    .strokeBorder(Color.accentColor.opacity(isTargeted.wrappedValue ? 1 : 0), lineWidth: 2)
+                    .allowsHitTesting(false)
+                    .animation(.easeOut(duration: 0.15), value: isTargeted.wrappedValue)
+            }
         }
     }
 }

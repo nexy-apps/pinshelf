@@ -27,13 +27,13 @@ final class ShelfPickerMenu: NSObject {
         case newShelf
     }
 
-    private var onChoose: ((Choice) -> Void)?
+    private var selectedChoice: Choice?
 
-    /// カーソルの位置にメニューを出す（選ばずに閉じたら、何もしない）
-    func popUp(_ entries: [Entry], at point: CGPoint, onChoose: @escaping (Choice) -> Void) {
-        self.onChoose = onChoose
+    /// カーソルの位置にメニューを出す（選ばずに閉じたら nil）
+    func popUp(_ entries: [Entry], at point: CGPoint) -> Choice? {
+        selectedChoice = nil
         let menu = NSMenu()
-        menu.addItem(.sectionHeader(title: String(localized: "入れる棚")))
+        menu.addItem(.sectionHeader(title: String(localized: "入れる棚を選ぶ")))
         for entry in entries {
             let item = NSMenuItem(title: entry.title, action: #selector(choose(_:)), keyEquivalent: "")
             item.target = self
@@ -56,14 +56,16 @@ final class ShelfPickerMenu: NSObject {
         if let previous, previous != NSRunningApplication.current {
             previous.activate()
         }
-        Self.logger.notice("入れる棚を選ぶメニュー: 棚 \(entries.count, privacy: .public) 個、選んだか: \(selected, privacy: .public)")
+        let choice = selectedChoice
+        selectedChoice = nil
+        Self.logger.debug("入れる棚を選ぶメニュー: 棚 \(entries.count, privacy: .public) 個、選んだか: \(selected, privacy: .public)")
+        return choice
     }
 
-    /// 項目を選んだ（選んだ棚に入れる。棚を出すのに前面である必要はないので、元のアプリに戻すのを待たない）
+    /// 項目を選んだ
     @objc private func choose(_ sender: NSMenuItem) {
         let choice: Choice = (sender.representedObject as? UUID).map(Choice.shelf) ?? .newShelf
-        Self.logger.notice("入れる棚を選びました: \(String(describing: choice), privacy: .public)")
-        onChoose?(choice)
-        onChoose = nil
+        Self.logger.debug("入れる棚を選びました: \(String(describing: choice), privacy: .public)")
+        selectedChoice = choice
     }
 }

@@ -47,10 +47,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppIcon.applyToApp()
         mainMenu.install()
         handleTerminateSignal()
-        // 言語を変えて開き直したときは、前の Pinshelf が棚を保存して終わるのを待ってから動き始める
-        Task { @MainActor in
-            await AppRelaunch.waitForPreviousInstance()
-            self.start()
+        // 言語を変えて開き直したときだけ、前の Pinshelf が棚を保存して終わるのを待ってから動き始める。
+        // ふつうの起動ではその場で始め、サービスのメニューの受け口も起動直後から使えるようにする
+        if let pid = AppRelaunch.previousInstancePID {
+            Task {
+                await AppRelaunch.waitForPreviousInstance(pid: pid)
+                self.start()
+            }
+        } else {
+            start()
         }
     }
 

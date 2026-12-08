@@ -2,7 +2,7 @@ import AppKit
 import PinshelfCore
 import UniformTypeIdentifiers
 
-/// ドラッグのペーストボードから棚の中身を取り出す（メニューバーのアイコンに落とされたとき）
+/// ドラッグ・クリップボード・サービスのメニューのペーストボードから棚の中身を取り出す
 enum PasteboardReader {
     static func contents(from pasteboard: NSPasteboard) -> [ShelfItemContent] {
         // ファイルを先に見る（ファイルの URL は、ふつうの URL としても読めてしまうため）
@@ -10,6 +10,11 @@ enum PasteboardReader {
            !files.isEmpty {
             return files.map { .file($0) }
         }
+        return nonFileContents(from: pasteboard)
+    }
+
+    /// ファイル以外の URL・テキストを取り出す（ファイル確認済みのときにも使う）
+    static func nonFileContents(from pasteboard: NSPasteboard) -> [ShelfItemContent] {
         if let urls = pasteboard.readObjects(forClasses: [NSURL.self]) as? [URL], !urls.isEmpty {
             return urls.map { $0.isFileURL ? .file($0) : .link($0) }
         }

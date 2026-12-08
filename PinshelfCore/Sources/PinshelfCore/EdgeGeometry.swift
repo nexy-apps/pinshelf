@@ -29,7 +29,7 @@ public enum EdgeGeometry {
     }
 
     /// カーソルから端までの横の距離
-    public static func distance(from point: CGPoint, to edge: ScreenEdge, in screenFrame: CGRect) -> CGFloat {
+    static func distance(from point: CGPoint, to edge: ScreenEdge, in screenFrame: CGRect) -> CGFloat {
         switch edge {
         case .left: max(0, point.x - screenFrame.minX)
         case .right: max(0, screenFrame.maxX - point.x)
@@ -47,7 +47,7 @@ public enum EdgeGeometry {
     }
 
     /// 上・下に寄せるときの、見える範囲の端からの間
-    public static let verticalMargin: CGFloat = 24
+    static let verticalMargin: CGFloat = 24
 
     /// 端に寄せた棚の枠
     /// - Parameters:

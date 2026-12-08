@@ -12,9 +12,12 @@ final class ShelfInteraction {
     /// 中身をつかめるか（帯にたたんでいる間は、見えていない棚の中身をつかまないよう false を返す）
     var canGrabItems: () -> Bool = { true }
 
-    init(model: ShelfModel, panel: ShelfPanel) {
+    init(model: ShelfModel, panel: ShelfPanel, state: ShelfState) {
         preview = ShelfPreviewSource(model: model, panel: panel)
         dragSource = ShelfDragSource(model: model)
+        dragSource.availableResizeHandles = { [weak state] in
+            ResizeHandle.available(dockedEdge: state?.dockedEdge)
+        }
 
         // スペースキー・選択・右クリックのメニューを Quick Look につなぐ
         panel.previewSource = preview

@@ -1,5 +1,4 @@
 import AppKit
-import Observation
 import PinshelfCore
 import SwiftUI
 
@@ -9,9 +8,10 @@ import SwiftUI
 /// - `ShelfController+Docking.swift`: 画面端にしまう・出す・帯にたたむ、画面端の棚の役目
 /// - `ShelfController+Resizing.swift`: 縁で大きさを変える・標準の大きさ
 /// - `ShelfController+Identity.swift`: 名前・色・お気に入りと、保存の形式
+/// - `ShelfController+EmptyShelf.swift`: 空になった棚を閉じる
 ///
 /// 画面端にしまうこともできる。画面端の棚も、この棚を画面端にしまったもので、
-/// `EdgeShelfDriver` がドラッグに合わせて出し入れする（`state.isEdgeShelf`）。
+/// `EdgeShelfDriver` がドラッグに合わせて出し入れする（`isEdgeShelf`）。
 /// - しまい方: 上の帯をつかんで画面の端まで運ぶ・見出しのボタン・見出しのダブルクリック
 /// - しまうと、端に件数つきの細い帯にたたむ（開いたままにする棚は、開いたまま）。ポインタを乗せる・ドラッグ中に近づけると、棚が端から開く
 /// - 開いた棚を端から離して放すと、浮いた棚に戻る。端に沿って運ぶと、帯の位置が変わる
@@ -54,8 +54,16 @@ final class ShelfController {
 
     /// お気に入りの棚を隠しているか（メニューバーから出し直せる）
     private(set) var isHidden = false
+    /// 画面端の棚か（ドラッグに合わせて自動で出し入れする棚。浮かせる・閉じると、ただの棚に戻る）
+    var isEdgeShelf = false
     /// 閉じて捨てたか（2 回閉じても、片付けを 1 回だけにする）
     private var isDiscarded = false
+    /// ドラッグで開いた棚を、ドラッグ終了後に片付けるタスク
+    nonisolated(unsafe) var dragEndTask: Task<Void, Never>?
+
+    deinit {
+        dragEndTask?.cancel()
+    }
 
     /// カーソルの位置を中心に、新しい棚を作る（大きさは、浮いているとき・画面の端にあるときの、それぞれの標準）
     convenience init(centeredAt point: CGPoint) {
@@ -73,7 +81,7 @@ final class ShelfController {
         self.model = model
         let size = ShelfSizing.clamped(frame.size)
         panel = ShelfPanel(contentRect: CGRect(origin: frame.origin, size: size))
-        interaction = ShelfInteraction(model: model, panel: panel)
+        interaction = ShelfInteraction(model: model, panel: panel, state: state)
         moveTracker = WindowMoveTracker(window: panel)
         state.floatingSize = size
         state.dockedSize = ShelfSizing.remembered(.docked, defaults: .standard)
@@ -118,10 +126,17 @@ final class ShelfController {
         hostingView.onPointerExited = { [weak self] in
             self?.pointerWatcher.pointerExited()
         }
-        // しまった帯にポインタを乗せたら出す
+        // ポインタが入ったときに貼り付け状態を最新化し、しまった帯なら開く
         hostingView.onPointerEntered = { [weak self] in
-            guard let self, self.state.isFolded else { return }
-            self.unfold()
+            guard let self else { return }
+            self.model.refreshCanPaste()
+            if self.state.isFolded {
+                self.unfold()
+            }
+        }
+        // 右クリックしたときも貼り付け状態を最新化する
+        hostingView.onRightMouseDown = { [weak self] in
+            self?.model.refreshCanPaste()
         }
         panel.contentView = hostingView
 
@@ -134,6 +149,7 @@ final class ShelfController {
 
     /// 出す（まだ出ていなければ、アニメーションで出す。出ていれば前に出す）
     func show() {
+        model.refreshCanPaste()
         // 消している途中なら、消すのをやめてその場から出し直す
         guard !panel.isVisible || moveTracker.isDismissing else {
             panel.orderFrontRegardless()
@@ -168,6 +184,8 @@ final class ShelfController {
 
     /// お気に入りの棚を隠す（メニューバーから出し直せる）
     func hide() {
+        dragEndTask?.cancel()
+        dragEndTask = nil
         previewSource.close()
         pointerWatcher.stop()
         moveTracker.cancelPending()
@@ -192,6 +210,8 @@ final class ShelfController {
     func discard() {
         guard !isDiscarded else { return }
         isDiscarded = true
+        dragEndTask?.cancel()
+        dragEndTask = nil
         previewSource.close()
         previewSource.removeTextFiles()
         pointerWatcher.stop()

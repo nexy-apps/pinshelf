@@ -50,9 +50,9 @@ public enum ResizeHandle: CaseIterable, Sendable {
 
 extension ResizeHandle {
     /// 辺のつかめる幅（pt。見出しのボタンにかからない幅）
-    public static let edgeThickness: CGFloat = 7
+    static let edgeThickness: CGFloat = 7
     /// 角のつかめる大きさ（pt。左上の閉じるボタンにかからない大きさ）
-    public static let cornerSize: CGFloat = 12
+    static let cornerSize: CGFloat = 12
 
     /// 棚の中で、つかめる範囲（ビューの座標。左上が原点で、y は下向き）
     public func zone(in size: CGSize) -> CGRect {

@@ -26,11 +26,12 @@ private struct FakeBookmarkCoding: BookmarkCoding {
     }
 }
 
-/// テストごとの一時フォルダ
-private func makeTemporaryDirectory() throws -> URL {
+/// テストごとの一時フォルダ（テスト終了時に削除する）
+private func withTemporaryDirectory<T>(_ body: (URL) throws -> T) throws -> T {
     let url = FileManager.default.temporaryDirectory.appending(path: "PinshelfTests-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-    return url
+    defer { try? FileManager.default.removeItem(at: url) }
+    return try body(url)
 }
 
 @Suite("棚の保存と復元")
@@ -176,67 +177,74 @@ struct ShelfSnapshotStoreTests {
 
     @Test("保存したものをそのまま読み込める")
     func saveAndLoad() throws {
-        let directory = try makeTemporaryDirectory()
-        // 保存先のフォルダがまだなくても作る
-        let store = ShelfSnapshotStore(fileURL: directory.appending(path: "nested/shelves.json"))
-        let snapshot = ShelfSnapshot(
-            edgeShelf: StoredShelf(items: [
-                StoredItem(id: UUID(), addedAt: Date(timeIntervalSince1970: 12.5), content: .file(path: "/tmp/a.png", bookmark: Data([1, 2, 3]))),
-                StoredItem(id: UUID(), addedAt: Date(timeIntervalSince1970: 99), content: .text("こんにちは")),
-            ]),
-            edgeShelfEdge: .left,
-            shelves: [
-                StoredShelfWindow(
-                    id: UUID(),
-                    frame: CGRect(x: 100, y: 200, width: 260, height: 230),
-                    shelf: StoredShelf(items: [
-                        StoredItem(id: UUID(), addedAt: Date(timeIntervalSince1970: 7), content: .link(URL(string: "https://example.com")!)),
-                    ])
-                ),
-            ]
-        )
+        try withTemporaryDirectory { directory in
+            // 保存先のフォルダがまだなくても作る
+            let store = ShelfSnapshotStore(fileURL: directory.appending(path: "nested/shelves.json"))
+            let snapshot = ShelfSnapshot(
+                edgeShelf: StoredShelf(items: [
+                    StoredItem(id: UUID(), addedAt: Date(timeIntervalSince1970: 12.5), content: .file(path: "/tmp/a.png", bookmark: Data([1, 2, 3]))),
+                    StoredItem(id: UUID(), addedAt: Date(timeIntervalSince1970: 99), content: .text("こんにちは")),
+                ]),
+                edgeShelfEdge: .left,
+                shelves: [
+                    StoredShelfWindow(
+                        id: UUID(),
+                        frame: CGRect(x: 100, y: 200, width: 260, height: 230),
+                        shelf: StoredShelf(items: [
+                            StoredItem(id: UUID(), addedAt: Date(timeIntervalSince1970: 7), content: .link(URL(string: "https://example.com")!)),
+                        ])
+                    ),
+                ]
+            )
 
-        try store.save(snapshot)
-        let loaded = try store.load()
+            try store.save(snapshot)
+            let loaded = try store.load()
 
-        #expect(loaded == snapshot)
+            #expect(loaded == snapshot)
+        }
     }
 
     @Test("まだ保存していなければ nil")
     func loadWithoutFile() throws {
-        let store = ShelfSnapshotStore(fileURL: try makeTemporaryDirectory().appending(path: "shelves.json"))
-        #expect(try store.load() == nil)
+        try withTemporaryDirectory { directory in
+            let store = ShelfSnapshotStore(fileURL: directory.appending(path: "shelves.json"))
+            let loaded = try store.load()
+            #expect(loaded == nil)
+        }
     }
 
     @Test("壊れたファイルは読み込みでエラーになり、脇へ移せる")
     func brokenFile() throws {
-        let file = try makeTemporaryDirectory().appending(path: "shelves.json")
-        try Data("{ broken".utf8).write(to: file)
-        let store = ShelfSnapshotStore(fileURL: file)
+        try withTemporaryDirectory { directory in
+            let file = directory.appending(path: "shelves.json")
+            try Data("{ broken".utf8).write(to: file)
+            let store = ShelfSnapshotStore(fileURL: file)
 
-        #expect(throws: (any Error).self) { try store.load() }
+            #expect(throws: (any Error).self) { try store.load() }
 
-        let moved = try #require(store.moveAsideUnreadableFile(now: Date(timeIntervalSince1970: 1_700_000_000)))
-        #expect(moved.lastPathComponent == "shelves.broken-1700000000.json")
-        #expect(FileManager.default.fileExists(atPath: moved.path))
-        #expect(!FileManager.default.fileExists(atPath: file.path))
+            let moved = try #require(store.moveAsideUnreadableFile(now: Date(timeIntervalSince1970: 1_700_000_000)))
+            #expect(moved.lastPathComponent == "shelves.broken-1700000000.json")
+            #expect(FileManager.default.fileExists(atPath: moved.path))
+            #expect(!FileManager.default.fileExists(atPath: file.path))
+        }
     }
 
     @Test("脇へ移した読めなかったファイルは、新しいものから 3 つだけ残す")
     func keepsFewUnreadableFiles() throws {
-        let directory = try makeTemporaryDirectory()
-        let file = directory.appending(path: "shelves.json")
-        // 前に 4 回壊れて、脇へ移したファイルがある（ほかのファイルは消さない）
-        for stamp in [1_000, 2_000, 3_000, 4_000] {
-            try Data("x".utf8).write(to: directory.appending(path: "shelves.broken-\(stamp).json"))
+        try withTemporaryDirectory { directory in
+            let file = directory.appending(path: "shelves.json")
+            // 前に 4 回壊れて、脇へ移したファイルがある（ほかのファイルは消さない）
+            for stamp in [1_000, 2_000, 3_000, 4_000] {
+                try Data("x".utf8).write(to: directory.appending(path: "shelves.broken-\(stamp).json"))
+            }
+            try Data("keep".utf8).write(to: directory.appending(path: "other.json"))
+            try Data("{ broken".utf8).write(to: file)
+
+            ShelfSnapshotStore(fileURL: file).moveAsideUnreadableFile(now: Date(timeIntervalSince1970: 5_000))
+
+            let names = Set(try FileManager.default.contentsOfDirectory(atPath: directory.path))
+            #expect(names == ["shelves.broken-5000.json", "shelves.broken-4000.json", "shelves.broken-3000.json", "other.json"])
         }
-        try Data("keep".utf8).write(to: directory.appending(path: "other.json"))
-        try Data("{ broken".utf8).write(to: file)
-
-        ShelfSnapshotStore(fileURL: file).moveAsideUnreadableFile(now: Date(timeIntervalSince1970: 5_000))
-
-        let names = Set(try FileManager.default.contentsOfDirectory(atPath: directory.path))
-        #expect(names == ["shelves.broken-5000.json", "shelves.broken-4000.json", "shelves.broken-3000.json", "other.json"])
     }
 }
 
@@ -244,34 +252,36 @@ struct ShelfSnapshotStoreTests {
 struct SystemBookmarkCodingTests {
     @Test("ファイルを移動・名前変更しても、ブックマークから新しい場所が分かる")
     func followsMovedFile() throws {
-        let directory = try makeTemporaryDirectory()
-        let original = directory.appending(path: "report.txt")
-        try Data("hello".utf8).write(to: original)
+        try withTemporaryDirectory { directory in
+            let original = directory.appending(path: "report.txt")
+            try Data("hello".utf8).write(to: original)
 
-        let coding = SystemBookmarkCoding()
-        let bookmark = try #require(coding.makeBookmark(for: original))
+            let coding = SystemBookmarkCoding()
+            let bookmark = try #require(coding.makeBookmark(for: original))
 
-        let subfolder = directory.appending(path: "moved", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: subfolder, withIntermediateDirectories: true)
-        let moved = subfolder.appending(path: "renamed.txt")
-        try FileManager.default.moveItem(at: original, to: moved)
+            let subfolder = directory.appending(path: "moved", directoryHint: .isDirectory)
+            try FileManager.default.createDirectory(at: subfolder, withIntermediateDirectories: true)
+            let moved = subfolder.appending(path: "renamed.txt")
+            try FileManager.default.moveItem(at: original, to: moved)
 
-        let resolved = try #require(coding.resolve(bookmark))
-        #expect(resolved.url.resolvingSymlinksInPath().path == moved.resolvingSymlinksInPath().path)
+            let resolved = try #require(coding.resolve(bookmark))
+            #expect(resolved.url.resolvingSymlinksInPath().path == moved.resolvingSymlinksInPath().path)
+        }
     }
 
     @Test("消したファイルのブックマークは読み解けない")
     func deletedFile() throws {
-        let directory = try makeTemporaryDirectory()
-        let file = directory.appending(path: "gone.txt")
-        try Data("bye".utf8).write(to: file)
+        try withTemporaryDirectory { directory in
+            let file = directory.appending(path: "gone.txt")
+            try Data("bye".utf8).write(to: file)
 
-        let coding = SystemBookmarkCoding()
-        let bookmark = try #require(coding.makeBookmark(for: file))
-        try FileManager.default.removeItem(at: file)
+            let coding = SystemBookmarkCoding()
+            let bookmark = try #require(coding.makeBookmark(for: file))
+            try FileManager.default.removeItem(at: file)
 
-        #expect(coding.resolve(bookmark) == nil)
-        #expect(coding.existingFile(atPath: file.path) == nil)
+            #expect(coding.resolve(bookmark) == nil)
+            #expect(coding.existingFile(atPath: file.path) == nil)
+        }
     }
 }
 
@@ -302,5 +312,29 @@ struct FitFrameTests {
     func disconnectedScreen() {
         let frame = CGRect(x: 2000, y: 300, width: 260, height: 230)
         #expect(EdgeGeometry.fit(frame, into: [main]) == CGRect(x: 590, y: 322.5, width: 260, height: 230))
+    }
+
+    @Test("画面の一覧が空なら、元の枠のまま返す")
+    func emptyScreens() {
+        let frame = CGRect(x: 100, y: 200, width: 260, height: 230)
+        #expect(EdgeGeometry.fit(frame, into: []) == frame)
+    }
+
+    @Test("2 つの画面にまたがる枠は、より広く重なる画面に収める")
+    func mostOverlappingScreen() {
+        // 中心 (1440, 300) は境界上（first.contains では main に含むため、中心がどちらの画面外になる上方向へ出す）
+        let frame = CGRect(x: 1380, y: 800, width: 200, height: 200)
+        // main とは幅 60 × 高さ 75 = 4500、second とは幅 140 × 高さ 200 = 28000 重なる
+        let fitted = EdgeGeometry.fit(frame, into: [main, second])
+        #expect(fitted.minX >= second.minX)
+        #expect(fitted.maxX <= second.maxX)
+        #expect(fitted.maxY <= second.maxY)
+    }
+
+    @Test("画面より大きい枠は、画面の大きさに収める")
+    func shrinksOversizedFrame() {
+        let small = CGRect(x: 0, y: 0, width: 200, height: 180)
+        let oversized = CGRect(x: -50, y: -20, width: 400, height: 300)
+        #expect(EdgeGeometry.fit(oversized, into: [small]) == small)
     }
 }

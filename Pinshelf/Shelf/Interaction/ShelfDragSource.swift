@@ -23,6 +23,8 @@ final class ShelfDragSource: NSObject, NSDraggingSource {
     private var pressedItemID: ShelfItem.ID?
     /// 今取り出しているもの
     private var draggedItems: [ShelfItem] = []
+    /// いまの置き方で使えるリサイズ領域を返す
+    var availableResizeHandles: () -> [ResizeHandle] = { ResizeHandle.allCases }
 
     init(model: ShelfModel) {
         self.model = model
@@ -36,7 +38,7 @@ final class ShelfDragSource: NSObject, NSDraggingSource {
             let point = Self.contentPoint(of: event, in: view)
             pressLocation = point
             // 縁（大きさを変えるところ）を押したときは、下に隠れているものをつかまない
-            let isOnResizeEdge = !view.bounds.insetBy(dx: ResizeHandle.edgeThickness, dy: ResizeHandle.edgeThickness).contains(point)
+            let isOnResizeEdge = ResizeHandle.handle(at: point, in: view.bounds.size, among: availableResizeHandles()) != nil
             pressedItemID = isOnResizeEdge ? nil : model?.itemID(at: point)
             return false
         case .leftMouseDragged:

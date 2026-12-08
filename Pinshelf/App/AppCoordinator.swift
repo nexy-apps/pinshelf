@@ -6,8 +6,9 @@ import PinshelfCore
 /// 役目ごとに、別のファイルの拡張に分けている。
 /// - `AppCoordinator+Drag.swift`: ドラッグに合わせて棚を出す（画面端・振る・キー）
 /// - `AppCoordinator+Persistence.swift`: 棚の保存と復元
-/// - `AppCoordinator+Inbox.swift`: メニューバーのアイコン・クリップボードから棚に入れる
+/// - `AppCoordinator+Inbox.swift`: メニューバーのアイコン・クリップボード・サービスのメニューから棚に入れる
 /// - `AppCoordinator+ShelfLists.swift`: お気に入りの棚・最近閉じた棚
+/// - `AppCoordinator+Expiry.swift`: 棚の期限（自動で片付ける）
 ///
 /// どの棚も同じ `ShelfController`（`shelves` に入る）。`edgeDriver` は、そのうちの画面端の棚をドラッグに合わせて出し入れする。
 ///
@@ -45,12 +46,14 @@ final class AppCoordinator {
     var isShakeArmed = false
     /// ドラッグ中に修飾キーが押されたのを見つける
     var modifierDetector = ModifierTriggerDetector(trigger: .none, initial: [])
-    /// 今のドラッグで、もう棚を出したか（シェイク・修飾キーで出す棚は、1 回のドラッグで 1 つまで）
-    var hasOpenedShelfInThisDrag = false
     /// 今のドラッグで画面端の棚を使っているか
     var isEdgeShelfArmed = false
-    /// 今のドラッグ中にシェイク・修飾キーで開いた棚（何も置かれなければドラッグの終わりに閉じる）
-    var shelvesOpenedInThisDrag: [ShelfController] = []
+    /// 今のドラッグ中にシェイク・修飾キーで開いた棚（1 回のドラッグで 1 つまで。何も置かれなければドラッグの終わりに閉じる）
+    var shelfOpenedInThisDrag: ShelfController?
+    /// ドラッグ終了後、空のままの棚を閉じるための待機タスク
+    var dragEndCloseTask: Task<Void, Never>?
+    /// 起動時の復元中（保存や一覧の再読込をまとめて後で行うため）
+    private var isRestoring = false
 
     func start() {
         ShelfSizing.migrateLegacyValues(defaults: .standard)
@@ -65,11 +68,24 @@ final class AppCoordinator {
         edgeDriver.dockedShelves = { [weak self] in
             self?.shelves.filter { $0.state.isDocked && !$0.isHidden } ?? []
         }
+        persistence.makeSnapshot = { [weak self] in
+            self?.makeSnapshot() ?? ShelfSnapshot()
+        }
+        favoritesList.load = { [weak self] in self?.favoriteShelfEntries() ?? [] }
+        favoritesList.onShow = { [weak self] id in self?.showShelf(id: id) }
+        favoritesList.onRemove = { [weak self] id in self?.removeFavorite(id: id) }
+
+        isRestoring = true
         restoreShelves()
+        isRestoring = false
+
         // 止めている間に期限が来た棚を片付け、期限のある棚があれば、そのあとも 1 分ごとに確かめる
         expireShelves()
         updateExpiryTimer()
-        cleanUpClipboardFiles()
+        favoritesList.reload()
+        if cleanUpClipboardFiles() {
+            scheduleClipboardCleanUp(after: .seconds(ClipboardFiles.gracePeriod + 5))
+        }
         // 前に起動したときの、Quick Look 用の一時ファイルを消す
         ShelfPreviewSource.removeTemporaryFiles()
         updateClipboardHotKey()
@@ -83,12 +99,6 @@ final class AppCoordinator {
                 self?.updateClipboardHotKey()
             }
         }
-        persistence.makeSnapshot = { [weak self] in
-            self?.makeSnapshot() ?? ShelfSnapshot()
-        }
-        favoritesList.load = { [weak self] in self?.favoriteShelfEntries() ?? [] }
-        favoritesList.onShow = { [weak self] id in self?.showShelf(id: id) }
-        favoritesList.onRemove = { [weak self] id in self?.removeFavorite(id: id) }
 
         dragMonitor.onDragBegan = { [weak self] location, window in
             self?.dragBegan(at: location, startedIn: window)
@@ -104,6 +114,16 @@ final class AppCoordinator {
 
     func stop() {
         dragMonitor.stop()
+        dragEndCloseTask?.cancel()
+        dragEndCloseTask = nil
+        clipboardCleanUp?.cancel()
+        clipboardCleanUp = nil
+        clipboardHotKey = nil
+        registeredClipboardShortcut = nil
+        if let defaultsObserver {
+            NotificationCenter.default.removeObserver(defaultsObserver)
+            self.defaultsObserver = nil
+        }
         expiryTimer?.invalidate()
         expiryTimer = nil
         persistence.saveNow()
@@ -161,6 +181,7 @@ final class AppCoordinator {
 
     /// 棚が変わった（閉じた・名前や色・お気に入り・隠した・中身が変わった）。保存して、お気に入り一覧を読み直す
     func shelvesDidChange() {
+        guard !isRestoring else { return }
         persistence.scheduleSave()
         updateExpiryTimer()
         favoritesList.reload()

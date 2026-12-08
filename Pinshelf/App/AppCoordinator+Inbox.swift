@@ -10,7 +10,11 @@ extension AppCoordinator {
 
     /// メニューバーのアイコンに重ねている間の操作（棚から運んできたものは移動、⌥ でコピー）
     func menuBarDropOperation() -> NSDragOperation {
-        guard InternalShelfDrag.current != nil else { return .copy }
+        guard let drag = InternalShelfDrag.current else { return .copy }
+        // 画面端の棚から運んできたものを、画面端の棚に入れ直すことはしない
+        if inboxDestination == .edgeShelf, drag.source === edgeDriver.shelf?.model {
+            return []
+        }
         return InternalShelfDrag.isCopyRequested ? .copy : .move
     }
 
@@ -30,13 +34,13 @@ extension AppCoordinator {
             deliver(contents, below: iconFrame)
             return true
         }
-        let target = openInboxTarget(destination, below: iconFrame).model
+        let targetShelf = openInboxTarget(destination, below: iconFrame)
+        let target = targetShelf.model
         // 運んできた棚そのものが入れ先になったとき（画面の端にしまった棚から運んできたときなど）は、何もしない
         if source === target { return false }
         // 棚から運んできたもの: 棚から棚へと同じく、移動（⌥ でコピー）
-        target.receive(internalDrag.items, bookmarks: source.bookmarks(for: internalDrag.items))
-        internalDrag.result = InternalShelfDrag.isCopyRequested ? .copied : .moved
-        finishInboxDelivery(destination)
+        internalDrag.deliver(to: target)
+        finishInboxDelivery(to: targetShelf)
         return true
     }
 
@@ -59,16 +63,17 @@ extension AppCoordinator {
     ///   - destination: 入れ先（nil なら設定の入れ先）
     func deliver(_ contents: [ShelfItemContent], below iconFrame: CGRect?, to destination: InboxDestination? = nil) {
         let destination = destination ?? inboxDestination
-        openInboxTarget(destination, below: iconFrame).model.accept(contents: contents)
-        finishInboxDelivery(destination)
+        let targetShelf = openInboxTarget(destination, below: iconFrame)
+        targetShelf.model.accept(contents: contents)
+        finishInboxDelivery(to: targetShelf)
     }
 
     /// サービスのメニューの「Pinshelf の棚に入れる…」: カーソルの位置に棚の一覧のメニューを出し、選んだ棚に入れる
     ///
     /// 棚がまだなければ、メニューは出さずに新しい棚に入れる。選んだ棚は、入ったことが分かるよう出して見せる。
     func deliverChoosingShelf(_ contents: [ShelfItemContent]) {
-        Self.servicesLogger.notice("サービスの「棚に入れる…」: \(contents.count, privacy: .public) 個、今ある棚 \(self.shelves.count, privacy: .public) 個")
-        let intoNewShelf = { [weak self] in self?.deliver(contents, below: nil, to: .newShelf) }
+        Self.servicesLogger.debug("サービスの「棚に入れる…」: \(contents.count, privacy: .public) 個、今ある棚 \(self.shelves.count, privacy: .public) 個")
+        let intoNewShelf = { self.deliver(contents, below: nil, to: .newShelf) }
         guard !shelves.isEmpty else {
             intoNewShelf()
             return
@@ -82,16 +87,14 @@ extension AppCoordinator {
                 isHidden: shelf.isHidden
             )
         }
-        shelfPicker.popUp(entries, at: NSEvent.mouseLocation) { [weak self] choice in
-            guard let self else { return }
-            // 「新しい棚に入れる」を選んだ・選んでいる間に棚を閉じたときは、新しい棚に入れる
-            guard case .shelf(let id) = choice, let shelf = self.shelves.first(where: { $0.id == id }) else {
-                intoNewShelf()
-                return
-            }
-            shelf.model.accept(contents: contents)
-            self.showShelf(id: id)
+        guard let choice = shelfPicker.popUp(entries, at: NSEvent.mouseLocation) else { return }
+        // 「新しい棚に入れる」を選んだ・選んでいる間に棚を閉じたときは、新しい棚に入れる
+        guard case .shelf(let id) = choice, let shelf = shelves.first(where: { $0.id == id }) else {
+            intoNewShelf()
+            return
         }
+        shelf.model.accept(contents: contents)
+        showShelf(id: id)
     }
 
     /// 設定のショートカットを登録する（変わっていなければ何もしない）
@@ -126,10 +129,10 @@ extension AppCoordinator {
         return openShelf(centeredAt: center)
     }
 
-    /// 入れたあと（画面端の棚に入れたら、入ったことが分かるよう少しのあいだ開く）
-    private func finishInboxDelivery(_ destination: InboxDestination) {
-        if destination == .edgeShelf {
-            openEdgeShelf()
-        }
+    /// 入れたあと（画面の端にしまった棚に入れたら、入ったことが分かるよう少しのあいだ開く）
+    private func finishInboxDelivery(to shelf: ShelfController) {
+        guard shelf === edgeDriver.shelf || shelf.state.isDocked else { return }
+        shelf.show()
+        shelf.unfold(waitForEntry: true)
     }
 }

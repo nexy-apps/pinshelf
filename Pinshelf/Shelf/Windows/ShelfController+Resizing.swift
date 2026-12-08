@@ -52,7 +52,7 @@ extension ShelfController {
     /// 大きさを変えるときに収める画面（しまった棚はしまった画面。浮いた棚は、いちばん重なっている画面）
     private func resizeScreen(for frame: CGRect) -> NSScreen? {
         if state.isDocked, let dockScreen { return dockScreen }
-        return panel.screen ?? NSScreen.containing(CGPoint(x: frame.midX, y: frame.midY)) ?? NSScreen.main
+        return panel.screen ?? NSScreen.containing(CGPoint(x: frame.midX, y: frame.midY))
     }
 
     /// 縁を放した（設定がオンなら、次に開く同じ種類の棚も、この大きさで開く）

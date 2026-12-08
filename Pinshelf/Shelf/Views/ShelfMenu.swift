@@ -58,7 +58,7 @@ struct ShelfMenu: View {
         // すべての棚に効く設定
         Section("すべての棚") {
             Toggle("画面の端まで運んだら、自動でしまう", isOn: $docksWhenDraggedToEdge)
-            Toggle("新しい棚は、画面の端で開いたままにする", isOn: $foldsNewShelves.negated)
+            Toggle("新しい棚は、画面の端で開いたままにする", isOn: Binding(get: { !foldsNewShelves }, set: { foldsNewShelves = !$0 }))
             Button("設定を開く…", action: actions.openSettings)
         }
 

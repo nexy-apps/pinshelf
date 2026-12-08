@@ -12,6 +12,7 @@ final class HotKey {
     private nonisolated(unsafe) var hotKeyRef: EventHotKeyRef?
     private nonisolated(unsafe) var handlerRef: EventHandlerRef?
 
+    fileprivate nonisolated static let signature = OSType(0x504E_5348)
     private static var nextID: UInt32 = 1
 
     /// 登録できなければ nil（ほかのアプリが同じキーを使っているときなど）
@@ -27,9 +28,12 @@ final class HotKey {
         }
 
         // 'PNSH' という識別子
-        let hotKeyID = EventHotKeyID(signature: OSType(0x504E_5348), id: id)
+        let hotKeyID = EventHotKeyID(signature: Self.signature, id: id)
         guard RegisterEventHotKey(keyCode, modifiers, hotKeyID, GetApplicationEventTarget(), 0, &hotKeyRef) == noErr else {
-            if let handlerRef { RemoveEventHandler(handlerRef) }
+            if let handlerRef {
+                RemoveEventHandler(handlerRef)
+                self.handlerRef = nil
+            }
             return nil
         }
     }
@@ -55,7 +59,7 @@ private nonisolated func hotKeyHandler(_ handler: EventHandlerCallRef?, _ event:
     )
     guard status == noErr else { return status }
     let hotKey = Unmanaged<HotKey>.fromOpaque(userData).takeUnretainedValue()
-    guard hotKeyID.id == hotKey.id else { return OSStatus(eventNotHandledErr) }
+    guard hotKeyID.signature == HotKey.signature, hotKeyID.id == hotKey.id else { return OSStatus(eventNotHandledErr) }
     let action = hotKey.action
     Task { @MainActor in action() }
     return noErr

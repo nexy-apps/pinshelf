@@ -1,6 +1,6 @@
+import CoreGraphics
 import Observation
 import PinshelfCore
-import SwiftUI
 
 /// 棚の見え方（置き方・名前・色・大きさなど。ShelfView が描く）
 @Observable
@@ -41,8 +41,6 @@ final class ShelfState {
     var expiry: ShelfExpiry?
     /// 出ているか（出るときに、少し小さい状態から実物大にふわっと広げるため）
     var isPresented = true
-    /// 画面端の棚か（ドラッグに合わせて自動で出し入れする棚。浮かせる・閉じると、ただの棚に戻る）
-    var isEdgeShelf = false
     /// 画面の端で開いたままにするか（見出しのピン）。false なら、ポインタが離れると細い帯にたたむ
     var keepsOpen = false
     /// 浮いているときの大きさ

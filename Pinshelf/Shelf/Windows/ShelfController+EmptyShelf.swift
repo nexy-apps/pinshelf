@@ -35,7 +35,7 @@ extension ShelfController {
         if closesWhenEmpty {
             close()
         } else if state.isDocked, !state.keepsOpen {
-            foldOrClose()
+            fold()
         }
     }
 

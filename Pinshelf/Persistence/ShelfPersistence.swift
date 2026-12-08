@@ -1,5 +1,5 @@
 import Foundation
-import OSLog
+import os
 import PinshelfCore
 
 /// 棚の中身をファイルに保存する・起動時に読み込む
@@ -10,13 +10,17 @@ final class ShelfPersistence {
     var makeSnapshot: (() -> ShelfSnapshot)?
 
     private let store: ShelfSnapshotStore
-    private var pendingSave: Task<Void, Never>?
+    private nonisolated(unsafe) var pendingSave: Task<Void, Never>?
     private let logger = Logger(pinshelf: "persistence")
 
     private static let saveDelay: Duration = .milliseconds(500)
 
     init(store: ShelfSnapshotStore = ShelfSnapshotStore(fileURL: ShelfSnapshotStore.defaultFileURL())) {
         self.store = store
+    }
+
+    deinit {
+        pendingSave?.cancel()
     }
 
     /// 保存してある内容を読み込む（なければ nil）

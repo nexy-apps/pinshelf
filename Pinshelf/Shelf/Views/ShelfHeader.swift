@@ -18,7 +18,7 @@ struct ShelfHeader: View {
     /// 名前（なければ件数）の枠（ダブルクリックしたのが名前の上かを見分けるため）
     @State private var titleFrame: CGRect = .zero
     /// 見出しの座標の名前
-    private static let coordinateSpace = "shelfHeader"
+    private nonisolated static let coordinateSpace = "shelfHeader"
 
     /// 名前（なければ件数）を出す、いちばん狭い場所の幅。これより狭ければ、名前を出さない（ボタンに重ねないため）
     private static let minimumTitleWidth: CGFloat = 16
@@ -153,7 +153,7 @@ struct ShelfHeader: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .clickablePointer()
-        .help("棚のメニュー（名前・色・お気に入り・大きさ）")
+        .help("棚のメニュー（名前・色・お気に入り・メモ・自動で片付ける・大きさ）")
     }
 
     /// 画面の端で開いたままにするピン
@@ -214,7 +214,7 @@ struct ShelfHeader: View {
                         .font(.caption.weight(.semibold))
                         .lineLimit(1)
                         .truncationMode(.tail)
-                    Text("\(model.items.count)")
+                    Text(verbatim: "\(model.items.count)")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .fixedSize()
@@ -222,7 +222,7 @@ struct ShelfHeader: View {
                     // 「1 個」が入らない狭い棚では、数だけにする（「…」で件数が消えないように）
                     ViewThatFits(in: .horizontal) {
                         Text(model.countLabel)
-                        Text("\(model.items.count)")
+                        Text(verbatim: "\(model.items.count)")
                             .monospacedDigit()
                     }
                     .font(.caption)

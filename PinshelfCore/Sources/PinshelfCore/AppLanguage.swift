@@ -12,7 +12,7 @@ public enum AppLanguage: String, CaseIterable, Sendable {
     case english
 
     /// アプリの設定に書く `AppleLanguages`（自動は書かない）
-    public var appleLanguages: [String]? {
+    var appleLanguages: [String]? {
         switch self {
         case .automatic: nil
         case .japanese: ["ja"]
@@ -21,7 +21,7 @@ public enum AppLanguage: String, CaseIterable, Sendable {
     }
 
     /// アプリの設定の `AppleLanguages` から読む。どれにも当たらなければ（書いていない・ほかの言語）、自動
-    public init(appleLanguages: [String]?) {
+    init(appleLanguages: [String]?) {
         switch appleLanguages?.first.flatMap(Self.languageCode) {
         case "ja": self = .japanese
         case "en": self = .english

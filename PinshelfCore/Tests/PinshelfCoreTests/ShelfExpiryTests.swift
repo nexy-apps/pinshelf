@@ -11,8 +11,8 @@ struct ShelfExpiryTests {
         return calendar
     }
 
-    private func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
-        calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
+    private func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0, _ second: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute, second: second))!
     }
 
     @Test("「今日だけ」は次の 0 時まで")
@@ -39,11 +39,16 @@ struct ShelfExpiryTests {
     func remaining() {
         let expiry = ShelfExpiry(option: .oneWeek, expiresAt: date(2026, 12, 7, 9))
         #expect(expiry.remaining(at: date(2026, 12, 7, 8, 30)) == .minutes(30))
-        #expect(expiry.remaining(at: date(2026, 12, 7, 8, 59, )) == .minutes(1))
+        #expect(expiry.remaining(at: date(2026, 12, 7, 8, 59)) == .minutes(1))
+        #expect(expiry.remaining(at: date(2026, 12, 7, 8, 59, 59)) == .minutes(1))
+        #expect(expiry.remaining(at: date(2026, 12, 7, 8, 1)) == .minutes(59))
+        #expect(expiry.remaining(at: date(2026, 12, 7, 8, 0, 59)) == .hours(1))
         #expect(expiry.remaining(at: date(2026, 12, 7, 4, 10)) == .hours(5))
         #expect(expiry.remaining(at: date(2026, 12, 5, 10)) == .hours(47))
+        #expect(expiry.remaining(at: date(2026, 12, 5, 9, 59, 59)) == .days(2))
         #expect(expiry.remaining(at: date(2026, 11, 30, 9)) == .days(7))
         #expect(expiry.remaining(at: date(2026, 12, 7, 9)) == .expired)
+        #expect(expiry.remaining(at: date(2026, 12, 7, 9, 0, 1)) == .expired)
     }
 
     @Test("期限が来たときは、ロックしたもの以外を外す")
@@ -70,5 +75,10 @@ struct ShelfExpiryTests {
         let legacy = try JSONDecoder().decode(StoredShelfWindow.self, from: JSONSerialization.data(withJSONObject: object))
         #expect(legacy.note == nil)
         #expect(legacy.expiry == nil)
+
+        // 壊れた期限が入っていても、なしとして読み込める
+        object["expiry"] = ["option": "broken"]
+        let brokenExpiry = try JSONDecoder().decode(StoredShelfWindow.self, from: JSONSerialization.data(withJSONObject: object))
+        #expect(brokenExpiry.expiry == nil)
     }
 }

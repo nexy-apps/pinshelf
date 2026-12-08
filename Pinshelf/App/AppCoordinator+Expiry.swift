@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import PinshelfCore
 
 /// 棚の期限（期限が来たら、ロックしていないものを外す）
@@ -30,12 +30,17 @@ extension AppCoordinator {
     /// 外すと棚の中身が変わるので、保存とタイマーの見直しは、そちら（shelvesDidChange）で行われる。
     func expireShelves(at date: Date = .now) {
         // 外すと空になった棚が閉じて一覧から抜けることがあるので、写しを回す
+        var didRecord = false
         for shelf in shelves {
             guard var removed = shelf.expireIfNeeded(at: date) else { continue }
             // 開き直したときに今の棚と重ならないよう、別の棚として覚える（隠す・画面端の棚・期限は、開き直すときに外す）
             removed.id = UUID()
             removed.isFavorite = false
             recentShelves.record(removed, closedAt: date)
+            didRecord = true
+        }
+        if didRecord {
+            persistence.scheduleSave()
         }
     }
 }

@@ -41,6 +41,12 @@ struct ModifierTriggerTests {
         #expect(results == [false, false, false, true])
     }
 
+    @Test("ドラッグ開始時に決めたキーをほかのキーと一緒に押していたら、離して押し直したときに知らせる")
+    func heldWithOtherKeyAtStart() {
+        let results = feed(.shift, initial: [.shift, .option], [.shift, [], .shift])
+        #expect(results == [false, false, true])
+    }
+
     @Test("「なし」なら何を押しても知らせない")
     func disabled() {
         let results = feed(.none, [[], .shift, .control, .command])

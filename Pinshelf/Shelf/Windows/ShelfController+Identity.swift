@@ -1,6 +1,5 @@
 import AppKit
 import PinshelfCore
-import SwiftUI
 
 /// 名前・色・お気に入りと、保存の形式
 extension ShelfController {
@@ -108,7 +107,7 @@ extension ShelfController {
         stored.color = state.color
         stored.isFavorite = state.isFavorite
         stored.isHidden = isHidden
-        stored.isEdgeShelf = state.isEdgeShelf
+        stored.isEdgeShelf = isEdgeShelf
         stored.dockedSize = state.dockedSize
         stored.keepsOpen = state.keepsOpen
         stored.note = state.note

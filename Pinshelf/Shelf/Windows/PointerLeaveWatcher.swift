@@ -22,7 +22,11 @@ final class PointerLeaveWatcher {
     }
 
     private var watch: Watch?
-    private var task: Task<Void, Never>?
+    private nonisolated(unsafe) var task: Task<Void, Never>?
+
+    deinit {
+        task?.cancel()
+    }
 
     /// 見張りを始める（前の見張りはやめる）
     /// - Parameters:
@@ -55,8 +59,8 @@ final class PointerLeaveWatcher {
         task = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: Self.pollInterval)
-                guard !Task.isCancelled else { return }
-                self?.check()
+                guard !Task.isCancelled, let self else { return }
+                self.check()
             }
         }
     }

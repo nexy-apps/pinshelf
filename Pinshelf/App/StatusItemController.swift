@@ -43,8 +43,14 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
     private let normalIcon = AppIcon.symbol(accessibilityDescription: "Pinshelf")
     /// 新しい版があるときのアイコン（右下に下向きの矢印の丸）
     private let updateIcon = AppIcon.symbolWithUpdateBadge(accessibilityDescription: String(localized: "Pinshelf（新しいバージョンがあります）"))
+    private var windowObservation: NSKeyValueObservation?
 
     private static let toolTip = String(localized: "Pinshelf（ここにドロップすると棚に入れます）")
+    private static let relativeDateFormatter: RelativeDateTimeFormatter = {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .short
+        return formatter
+    }()
 
     init(updates: AppUpdates) {
         self.updates = updates
@@ -101,7 +107,7 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
                 let count = String(localized: "\(entry.count) 個")
                 shelfItem.subtitle = entry.note.map { String(localized: "\(count)・\($0)") } ?? count
                 shelfItem.state = entry.isVisible ? .on : .off
-                shelfItem.toolTip = entry.isVisible ? String(localized: "出している棚を前に出す") : String(localized: "閉じている棚を出す")
+                shelfItem.toolTip = entry.isVisible ? String(localized: "出している棚を前に出します") : String(localized: "閉じている棚を出します")
                 menu.addItem(shelfItem)
             }
             menu.addItem(makeRemoveFavoritesItem(favorites))
@@ -174,15 +180,13 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
 
         let submenu = NSMenu()
         submenu.autoenablesItems = false
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .short
         for entry in recent {
             let shelfItem = self.shelfItem(entry.title, color: entry.color, id: entry.id, action: #selector(reopenRecentShelf(_:)))
             // 件数（英語では単数・複数を分ける）と、閉じてからの時間を並べる
             let count = String(localized: "\(entry.count) 個")
-            let closed = formatter.localizedString(for: entry.closedAt, relativeTo: .now)
+            let closed = Self.relativeDateFormatter.localizedString(for: entry.closedAt, relativeTo: .now)
             shelfItem.subtitle = String(localized: "\(count)・\(closed)")
-            shelfItem.toolTip = String(localized: "閉じたときの位置に、中身ごと開き直す")
+            shelfItem.toolTip = String(localized: "閉じたときの位置に、中身ごと開き直します")
             submenu.addItem(shelfItem)
         }
         submenu.addItem(.separator())
@@ -192,26 +196,31 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
     }
 
     @objc private func reopenRecentShelf(_ sender: NSMenuItem) {
-        Self.shelfID(of: sender).map { onReopenRecentShelf?($0) }
+        if let id = Self.shelfID(of: sender) {
+            onReopenRecentShelf?(id)
+        }
     }
 
     @objc private func clearRecentShelves() { onClearRecentShelves?() }
 
     @objc private func selectFavoriteShelf(_ sender: NSMenuItem) {
-        Self.shelfID(of: sender).map { onSelectFavoriteShelf?($0) }
+        if let id = Self.shelfID(of: sender) {
+            onSelectFavoriteShelf?(id)
+        }
     }
 
     @objc private func openFavorites() { onOpenFavorites?() }
 
-    /// 「お気に入りから削除 ▸」。削除する棚を、この中から選ぶ
+    /// 「お気に入りから外す ▸」。外す棚を、この中から選ぶ
     private func makeRemoveFavoritesItem(_ favorites: [FavoriteShelfEntry]) -> NSMenuItem {
-        let parent = NSMenuItem(title: String(localized: "お気に入りから削除"), action: nil, keyEquivalent: "")
+        let parent = NSMenuItem(title: String(localized: "お気に入りから外す"), action: nil, keyEquivalent: "")
         let submenu = NSMenu()
+        submenu.autoenablesItems = false
         for entry in favorites {
             let removeItem = shelfItem(entry.title, color: entry.color, id: entry.id, action: #selector(removeFavoriteShelf(_:)))
             removeItem.toolTip = entry.isVisible
-                ? String(localized: "お気に入りから外す（棚は、ふつうの棚として残る）")
-                : String(localized: "お気に入りから外して閉じる（「最近閉じた棚」から開き直せる）")
+                ? String(localized: "お気に入りから外します（棚は、ふつうの棚として残ります）")
+                : String(localized: "お気に入りから外して閉じます（「最近閉じた棚」から開き直せます）")
             submenu.addItem(removeItem)
         }
         parent.submenu = submenu
@@ -219,17 +228,31 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
     }
 
     @objc private func removeFavoriteShelf(_ sender: NSMenuItem) {
-        Self.shelfID(of: sender).map { onRemoveFavoriteShelf?($0) }
+        if let id = Self.shelfID(of: sender) {
+            onRemoveFavoriteShelf?(id)
+        }
     }
 
     // MARK: - ドロップ
 
     private func registerForDrops() {
-        guard let window = statusItem.button?.window else {
-            // まだアイコンのウィンドウができていなければ、少し待ってから
-            DispatchQueue.main.async { [weak self] in self?.registerForDrops() }
+        guard let button = statusItem.button else { return }
+        if let window = button.window {
+            attachDropTarget(to: window)
             return
         }
+        // まだアイコンのウィンドウができていなければ、作られるのを待つ
+        windowObservation = button.observe(\.window, options: [.new]) { [weak self] _, _ in
+            MainActor.assumeIsolated {
+                guard let self, let window = self.statusItem.button?.window else { return }
+                self.windowObservation?.invalidate()
+                self.windowObservation = nil
+                self.attachDropTarget(to: window)
+            }
+        }
+    }
+
+    private func attachDropTarget(to window: NSWindow) {
         window.registerForDraggedTypes([.fileURL, .URL, .string])
         window.delegate = self
     }
@@ -257,9 +280,5 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
     func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
         statusItem.button?.highlight(false)
         return onDrop?(sender.draggingPasteboard, iconFrame) ?? false
-    }
-
-    func concludeDragOperation(_ sender: (any NSDraggingInfo)?) {
-        statusItem.button?.highlight(false)
     }
 }

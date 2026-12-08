@@ -67,7 +67,7 @@ struct ShelfInfoBar: View {
     }
 }
 
-/// 自動で片付けるまでの残り（「✨ あと 5 時間で片付け」）。1 分ごとに描き直す（コードでは「期限」と呼ぶ）
+/// 自動で片付けるまでの残り（「あと 5 時間で片付け」）。1 分ごとに描き直す（コードでは「期限」と呼ぶ）
 ///
 /// 棚の背景（半透明）の上でも読めるよう、色を付けた丸い札の上に、ふつうの文字色で書く。色は印と札の地・縁に使う。
 /// 残りが 1 時間を切ったら、赤にして目立たせる。
@@ -79,7 +79,7 @@ struct ExpiryBadge: View {
             let remaining = expiry.remaining(at: context.date)
             let tint = Self.tint(for: remaining)
             HStack(spacing: 3) {
-                Image(systemName: "sparkles")
+                Image(systemName: "clock")
                     .foregroundStyle(tint)
                     .fontWeight(.bold)
                 Text(Self.text(for: remaining))

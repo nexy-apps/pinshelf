@@ -3,15 +3,15 @@ import Foundation
 /// シェイクと見なす条件
 public struct ShakeConfiguration: Equatable, Sendable {
     /// 1 回の振りで動く最小の距離（pt）
-    public var minimumStroke: Double
+    var minimumStroke: Double
     /// シェイクと見なす折り返しの回数
-    public var requiredReversals: Int
+    var requiredReversals: Int
     /// 折り返しを数える時間の幅（秒）
-    public var timeWindow: TimeInterval
+    var timeWindow: TimeInterval
     /// 1 回の振りにかけてよい最長の時間（秒）。これより遅い動きは振りと見なさない
-    public var maximumStrokeDuration: TimeInterval
+    var maximumStrokeDuration: TimeInterval
 
-    public init(minimumStroke: Double, requiredReversals: Int, timeWindow: TimeInterval, maximumStrokeDuration: TimeInterval) {
+    init(minimumStroke: Double, requiredReversals: Int, timeWindow: TimeInterval, maximumStrokeDuration: TimeInterval) {
         self.minimumStroke = minimumStroke
         self.requiredReversals = requiredReversals
         self.timeWindow = timeWindow
@@ -38,7 +38,7 @@ public struct ShakeConfiguration: Equatable, Sendable {
 ///
 /// 横（x）と縦（y）をそれぞれ別に見て、どちらかで条件を満たしたらシェイクとする。
 public struct ShakeDetector: Sendable {
-    public var configuration: ShakeConfiguration
+    var configuration: ShakeConfiguration
 
     private var xAxis = AxisTracker()
     private var yAxis = AxisTracker()
@@ -50,7 +50,7 @@ public struct ShakeDetector: Sendable {
     }
 
     /// 途中の状態を捨てる
-    public mutating func reset() {
+    private mutating func reset() {
         xAxis = AxisTracker()
         yAxis = AxisTracker()
         xReversals.removeAll()

@@ -6,7 +6,7 @@ import CoreGraphics
 /// 列が減ってしまう（2 個なら横に並ぶのに、3 個目でスクロールバーが出て 3 個とも縦に並ぶ、など）。
 public enum ShelfGridLayout {
     /// 1 つ分のいちばん狭い幅（これより狭くなるなら、列を減らす）
-    public static let minimumTileWidth: CGFloat = 72
+    static let minimumTileWidth: CGFloat = 72
     /// 1 つ分のいちばん広い幅
     public static let maximumTileWidth: CGFloat = 96
     /// 列のあいだ

@@ -36,7 +36,7 @@ final class SettingsWindowController {
         window.styleMask = [.titled, .closable]
         window.toolbarStyle = .preference
         // 最初のタブの名前を、ウィンドウの名前にする（何もしないと「Untitled」になる）
-        window.title = tabs.tabViewItems.first?.label ?? String(localized: "設定")
+        window.title = tabs.tabViewItems.first?.label ?? ""
         window.isReleasedWhenClosed = false
         window.center()
         return window

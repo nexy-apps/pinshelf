@@ -8,15 +8,15 @@ public enum DockLayout {
     /// しまったときに端に残す帯の大きさ
     public static let tabSize = CGSize(width: 24, height: 80)
     /// 帯どうしの間
-    public static let gap: CGFloat = 8
+    static let gap: CGFloat = 8
     /// ポインタが画面の端からこの距離（pt）以内で放したら、その端にしまう
-    public static let pointerEdgeTolerance: CGFloat = 6
+    static let pointerEdgeTolerance: CGFloat = 6
     /// 棚が見える範囲の端からこの距離（pt）以上はみ出して放したら、その端にしまう
-    public static let overshootTolerance: CGFloat = 16
+    static let overshootTolerance: CGFloat = 16
     /// 出てきた棚を、端からこの距離（pt）以上離して放したら、浮いた棚に戻す
-    public static let undockDistance: CGFloat = 24
+    static let undockDistance: CGFloat = 24
     /// 浮いた棚に戻すとき、端から離す距離（pt）
-    public static let undockInset: CGFloat = 40
+    static let undockInset: CGFloat = 40
 
     /// 浮いた棚を運んで放したときに、しまう端（しまわないなら nil）
     ///
@@ -41,10 +41,7 @@ public enum DockLayout {
 
     /// 端に寄せた枠（縦は centerY を中心に、見える範囲に収める）
     public static func frame(edge: ScreenEdge, centerY: CGFloat, size: CGSize, in visibleFrame: CGRect) -> CGRect {
-        let height = min(size.height, visibleFrame.height)
-        let x = edge == .left ? visibleFrame.minX : visibleFrame.maxX - size.width
-        let y = min(max(centerY - height / 2, visibleFrame.minY), visibleFrame.maxY - height)
-        return CGRect(x: x, y: y, width: size.width, height: height)
+        EdgeGeometry.edgeFrame(size: size, edge: edge, in: visibleFrame, vertical: .cursor, anchorY: centerY)
     }
 
     /// 浮いた棚に戻すときの枠（端から少し離し、縦は centerY を中心にする）

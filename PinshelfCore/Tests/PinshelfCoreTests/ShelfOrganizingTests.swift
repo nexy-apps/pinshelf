@@ -58,7 +58,7 @@ struct StackTests {
     func lonelyStackMember() {
         var shelf = Shelf()
         let items = shelf.add([a, b], stacked: true)
-        shelf.remove(id: items[0].id)
+        shelf.remove(ids: [items[0].id])
         #expect(shelf.units.map(\.count) == [1])
     }
 }
@@ -82,7 +82,7 @@ struct RemovalTests {
     func restoreAll() {
         var shelf = Shelf()
         let items = shelf.add([.text("a"), .text("b")])
-        let removal = shelf.removeAll()
+        let removal = shelf.remove(ids: Set(shelf.items.map(\.id)))
         shelf.restore(removal)
         #expect(shelf.items.map(\.id) == items.map(\.id))
     }
@@ -91,7 +91,7 @@ struct RemovalTests {
     func skipDuplicates() {
         var shelf = Shelf()
         shelf.add([.text("a"), .text("b")])
-        let removal = shelf.removeAll()
+        let removal = shelf.remove(ids: Set(shelf.items.map(\.id)))
         shelf.add([.text("a")])
 
         let restored = shelf.restore(removal)
@@ -105,7 +105,7 @@ struct RemovalTests {
         var shelf = Shelf()
         let items = shelf.add([.text("a"), .text("b")], stacked: true)
         shelf.setLocked(true, ids: [items[0].id])
-        let removal = shelf.removeAll()
+        let removal = shelf.remove(ids: Set(shelf.items.map(\.id)))
         shelf.restore(removal)
         #expect(shelf.items[0].isLocked)
         #expect(shelf.units.count == 1)
@@ -224,6 +224,36 @@ struct ShelfBehaviorSettingsTests {
         let flipped = ShelfBehaviorSettings(closesEmptyDockedShelves: true, closesEmptyFloatingShelves: false)
         #expect(flipped.closesEmptyShelf(docked: true))
         #expect(!flipped.closesEmptyShelf(docked: false))
+    }
+
+    @Test("UserDefaults から設定を読み込める")
+    func readsFromUserDefaults() throws {
+        let suite = "ShelfBehaviorSettingsTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        defaults.set(true, forKey: ShelfBehaviorSettings.Key.removesCopiedItems)
+        defaults.set(false, forKey: ShelfBehaviorSettings.Key.stackMultipleDrops)
+        defaults.set(["com.example.App"], forKey: ShelfBehaviorSettings.Key.ignoredApplications)
+        defaults.set("edgeShelf", forKey: ShelfBehaviorSettings.Key.inboxDestination)
+        defaults.set("controlShiftV", forKey: ShelfBehaviorSettings.Key.clipboardShortcut)
+        defaults.set(false, forKey: ShelfBehaviorSettings.Key.foldsNewShelves)
+        defaults.set(false, forKey: ShelfBehaviorSettings.Key.docksWhenDraggedToEdge)
+        defaults.set(false, forKey: ShelfBehaviorSettings.Key.remembersResizedSize)
+        defaults.set(false, forKey: ShelfBehaviorSettings.Key.closesEmptyDockedShelves)
+        defaults.set(false, forKey: ShelfBehaviorSettings.Key.closesEmptyFloatingShelves)
+
+        let settings = ShelfBehaviorSettings(defaults: defaults)
+        #expect(settings.removesCopiedItems)
+        #expect(!settings.stackMultipleDrops)
+        #expect(settings.ignoredBundleIDs == ["com.example.App"])
+        #expect(settings.inboxDestination == .edgeShelf)
+        #expect(settings.clipboardShortcut == .controlShiftV)
+        #expect(!settings.foldsNewShelves)
+        #expect(!settings.docksWhenDraggedToEdge)
+        #expect(!settings.remembersResizedSize)
+        #expect(!settings.closesEmptyDockedShelves)
+        #expect(!settings.closesEmptyFloatingShelves)
     }
 }
 

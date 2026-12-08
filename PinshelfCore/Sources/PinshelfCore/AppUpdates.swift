@@ -38,11 +38,11 @@ public final class AppUpdates {
     public private(set) var pendingVersion: String?
 
     /// UserDefaults に保存するときのキー
-    public enum Key {
+    enum Key {
         /// 見つけた新しい版（表示用の版。例: 0.3.2）
-        public static let pendingVersion = "pendingUpdateVersion"
+        static let pendingVersion = "pendingUpdateVersion"
         /// 見つけた新しい版のビルド番号（CFBundleVersion。起動したときに、今の版と比べる）
-        public static let pendingBuild = "pendingUpdateBuild"
+        static let pendingBuild = "pendingUpdateBuild"
     }
 
     /// 知らせる新しい版が変わった（メニューバーのアイコンの印を付け外しする）

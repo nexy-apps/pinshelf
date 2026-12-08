@@ -29,7 +29,7 @@ public struct ShelfItem: Identifiable, Hashable, Sendable {
     /// 一緒に置いたものをまとめるスタックの目印（nil なら 1 つで置いている）
     public var stackID: UUID?
 
-    public init(
+    init(
         id: UUID = UUID(),
         content: ShelfItemContent,
         addedAt: Date = .now,
@@ -44,20 +44,20 @@ public struct ShelfItem: Identifiable, Hashable, Sendable {
     }
 
     /// 中身だけを差し替えたもの（ロックしたファイルが移動したときに、新しい場所へ付け替える）
-    public func replacingContent(with content: ShelfItemContent) -> ShelfItem {
+    func replacingContent(with content: ShelfItemContent) -> ShelfItem {
         ShelfItem(id: id, content: content, addedAt: addedAt, isLocked: isLocked, stackID: stackID)
     }
 }
 
 /// 棚から取り除いたもの（元に戻すために、元の位置も覚えておく）
 public struct ShelfRemoval: Equatable, Sendable {
-    public struct Entry: Equatable, Sendable {
+    struct Entry: Equatable, Sendable {
         /// 取り除く前の位置
-        public let index: Int
-        public let item: ShelfItem
+        let index: Int
+        let item: ShelfItem
     }
 
-    public let entries: [Entry]
+    let entries: [Entry]
 
     public var isEmpty: Bool { entries.isEmpty }
     public var items: [ShelfItem] { entries.map(\.item) }
@@ -98,12 +98,6 @@ public struct Shelf: Equatable, Sendable {
 
     // MARK: - 取り除く・戻す
 
-    /// 1 つ取り除く
-    @discardableResult
-    public mutating func remove(id: ShelfItem.ID) -> ShelfRemoval {
-        remove(ids: [id])
-    }
-
     /// まとめて取り除く
     @discardableResult
     public mutating func remove(ids: Set<ShelfItem.ID>) -> ShelfRemoval {
@@ -112,12 +106,6 @@ public struct Shelf: Equatable, Sendable {
             .map { ShelfRemoval.Entry(index: $0.offset, item: $0.element) }
         items.removeAll { ids.contains($0.id) }
         return ShelfRemoval(entries: entries)
-    }
-
-    /// すべて取り除く
-    @discardableResult
-    public mutating func removeAll() -> ShelfRemoval {
-        remove(ids: Set(items.map(\.id)))
     }
 
     /// 取り除いたものを、元の位置に戻す（その間に同じものを置き直していたら、それは戻さない）
@@ -184,7 +172,7 @@ public struct Shelf: Equatable, Sendable {
             item.stackID = stackID
             return item
         }
-        let before = items[..<firstIndex].filter { !ids.contains($0.id) }
+        let before = items[..<firstIndex]
         let after = items[firstIndex...].filter { !ids.contains($0.id) }
         items = Array(before) + grouped + Array(after)
         return stackID

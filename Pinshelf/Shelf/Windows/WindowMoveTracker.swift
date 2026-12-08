@@ -13,11 +13,11 @@ final class WindowMoveTracker {
     var onUserMoveEnded: (() -> Void)?
 
     private weak var window: NSWindow?
-    private var observer: (any NSObjectProtocol)?
+    private nonisolated(unsafe) var observer: (any NSObjectProtocol)?
     /// 自分で枠を動かしている間
     private var isPositioning = false
     /// ボタンを離すのを待つ
-    private var pending: Task<Void, Never>?
+    private nonisolated(unsafe) var pending: Task<Void, Never>?
     /// 自分で動かすアニメーションの番号（新しく動かし始めたら、古いアニメーションの「終えた」を無視する）
     private var generation = 0
     /// アニメーションを終えたときに落ち着く枠（消すときは、消し終えたあとに戻す枠。動かしていなければ nil）
@@ -40,6 +40,13 @@ final class WindowMoveTracker {
             MainActor.assumeIsolated {
                 self?.windowDidMove()
             }
+        }
+    }
+
+    deinit {
+        pending?.cancel()
+        if let observer {
+            NotificationCenter.default.removeObserver(observer)
         }
     }
 
@@ -159,8 +166,8 @@ final class WindowMoveTracker {
     }
 
     private func windowDidMove() {
-        onMove?()
         guard !isPositioning else { return }
+        onMove?()
         // 運び終える（ボタンを離す）のを待ってから知らせる
         pending?.cancel()
         pending = Task { [weak self] in

@@ -27,8 +27,6 @@ final class ShelfPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = true
-        // 角丸の外の透明なところも、クリックを下のウィンドウへ素通りさせない（角をつかんで大きさを変えられるように）
-        ignoresMouseEvents = false
         isReleasedWhenClosed = false
         animationBehavior = .utilityWindow
     }
@@ -57,7 +55,7 @@ final class ShelfPanel: NSPanel {
         super.sendEvent(event)
     }
 
-    /// 棚のキー操作として受け取る（処理したら true）。名前を入力している途中は、文字の欄に任せる
+    /// 棚のキー操作として受け取る（処理したら true）。名前やメモを入力している途中は、文字の欄に任せる
     private func handleShelfKey(_ event: NSEvent) -> Bool {
         !(firstResponder is NSText) && keyHandler?(event) == true
     }

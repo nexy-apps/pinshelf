@@ -107,7 +107,7 @@ struct ShelfUnitTile: View {
                 }
             }
             .overlay(alignment: .topTrailing) {
-                Text("\(unit.count)")
+                Text(verbatim: "\(unit.count)")
                     .font(.caption2.monospacedDigit().bold())
                     .foregroundStyle(.white)
                     .padding(.horizontal, 5)
@@ -198,14 +198,33 @@ struct ShelfUnitTile: View {
     }
 }
 
+/// ファイルアイコンのキャッシュ（再描画ごとの同期取得を防ぐ）
+private enum FileIconCache {
+    private static let cache: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>()
+        cache.countLimit = 200
+        return cache
+    }()
+
+    static func icon(forFile path: String) -> NSImage {
+        let key = path as NSString
+        if let cached = cache.object(forKey: key) {
+            return cached
+        }
+        let icon = NSWorkspace.shared.icon(forFile: path)
+        cache.setObject(icon, forKey: key)
+        return icon
+    }
+}
+
 /// 中身の種類ごとのアイコン
-struct ItemIcon: View {
+private struct ItemIcon: View {
     let content: ShelfItemContent
 
     var body: some View {
         switch content {
         case .file(let url):
-            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+            Image(nsImage: FileIconCache.icon(forFile: url.path))
                 .resizable()
                 .scaledToFit()
         case .link:

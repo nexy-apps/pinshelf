@@ -2,7 +2,7 @@ import AppKit
 
 /// 上のメニューバーに出すアプリのメニュー（設定…・終了・編集・ウインドウを閉じる）
 ///
-/// Dock に出ている間（設定を開いている間）は、Pinshelf が前面のアプリになり、上のメニューバーにこのメニューが出る。
+/// Dock に出ている間（設定・お気に入り一覧・更新の画面を開いている間）は、Pinshelf が前面のアプリになり、上のメニューバーにこのメニューが出る。
 /// 編集メニューは、文字の欄（設定の大きさの欄・棚の名前）で ⌘C・⌘V・⌘A・⌘Z を効かせるためのもの
 /// （キーの組み合わせはメニューを通して届く）。棚のキー操作（⌘A・⌘V・⌘Z など）は、棚がメニューより先に受け取る（ShelfPanel）
 final class MainMenu: NSObject {
@@ -44,7 +44,7 @@ final class MainMenu: NSObject {
         return menu
     }
 
-    /// ウインドウ（設定のウインドウを ⌘W で閉じる。閉じるボタンのない棚では効かない）
+    /// ウインドウ（設定・お気に入り一覧などのウインドウを ⌘W で閉じる。閉じるボタンのない棚では効かない）
     private func windowMenu() -> NSMenu {
         let menu = NSMenu(title: String(localized: "ウインドウ"))
         menu.addItem("ウインドウを閉じる", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")

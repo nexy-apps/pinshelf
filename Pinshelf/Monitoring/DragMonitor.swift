@@ -15,8 +15,8 @@ final class DragMonitor {
     var onDragEnded: (() -> Void)?
 
     private let dragPasteboard = NSPasteboard(name: .drag)
-    private var monitors: [Any] = []
-    private var pollTimer: Timer?
+    private nonisolated(unsafe) var monitors: [Any] = []
+    private nonisolated(unsafe) var pollTimer: Timer?
     private var baselineChangeCount = 0
     /// ボタンが押された Pinshelf のウィンドウ
     private weak var pressWindow: NSWindow?
@@ -24,6 +24,11 @@ final class DragMonitor {
 
     /// 押している間に位置を調べる間隔（60 回/秒）
     private static let pollInterval: TimeInterval = 1.0 / 60.0
+
+    deinit {
+        monitors.forEach(NSEvent.removeMonitor)
+        pollTimer?.invalidate()
+    }
 
     func start() {
         guard monitors.isEmpty else { return }
@@ -52,6 +57,7 @@ final class DragMonitor {
     }
 
     private func mouseWentDown(in window: NSWindow?) {
+        guard !isDragging else { return }
         baselineChangeCount = dragPasteboard.changeCount
         pressWindow = window
         startPolling()
@@ -72,6 +78,7 @@ final class DragMonitor {
     private func stopPolling() {
         pollTimer?.invalidate()
         pollTimer = nil
+        pressWindow = nil
     }
 
     private func poll() {

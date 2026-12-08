@@ -61,7 +61,12 @@ struct ShelfView: View {
         .clipped()
         // 浮いた棚は、出るときに少し小さい状態から実物大にふわっと広げる（しまった棚は、端から滑り込むだけ）
         .scaleEffect(state.isPresented || state.isDocked ? 1 : ShelfMotion.appearScale)
-        .shelfDropTarget(model: model, isTargeted: $isTargeted, cornerRadius: 16)
+        .shelfDropTarget(
+            model: model,
+            isTargeted: $isTargeted,
+            cornerRadius: ResizeHandles.cornerRadius,
+            showsHighlight: !state.isFolded
+        )
         .coordinateSpace(.named(ShelfDragSource.coordinateSpace))
     }
 
@@ -116,16 +121,15 @@ struct ShelfView: View {
     private var shelf: some View {
         VStack(spacing: 0) {
             ShelfHeader(model: model, state: state, actions: actions)
-            // メモ・期限があるときだけ、見出しの下に 1 行出す
+            // メモ・期限があるときだけ、見出しの下に出す（並びきらなければ 2 行）
             if state.showsInfoBar {
                 ShelfInfoBar(state: state, actions: actions)
             }
             ShelfItemsView(model: model, shelfWidth: state.size.width)
         }
-
-        .background(.regularMaterial, in: .rect(cornerRadius: 16))
+        .background(.regularMaterial, in: .rect(cornerRadius: ResizeHandles.cornerRadius))
         .overlay(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: ResizeHandles.cornerRadius)
                 .strokeBorder(
                     state.color.color.map { $0.opacity(0.6) } ?? Color.primary.opacity(0.08),
                     lineWidth: state.color == .none ? 1 : 1.5

@@ -15,7 +15,7 @@ public enum ShelfColor: String, CaseIterable, Codable, Sendable {
 /// 棚の名前
 public enum ShelfNaming {
     /// 仮の名前の頭。言語によらない記号にする（訳さない。Pin シリーズの決まり 16 の節）
-    public static let defaultPrefix = "#"
+    static let defaultPrefix = "#"
 
     /// 前の版が付けていた仮の名前の頭（「棚 1」）。付いている名前はそのまま残すので、番号を数えるときに使う
     static let legacyPrefix = "棚 "

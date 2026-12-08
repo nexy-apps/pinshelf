@@ -14,7 +14,7 @@ public enum SelectionModifier: Sendable {
 public struct ShelfSelection: Equatable, Sendable {
     public private(set) var ids: Set<UUID> = []
     /// 範囲選択と矢印キーの起点
-    public private(set) var anchor: UUID?
+    private(set) var anchor: UUID?
 
     public init() {}
 
@@ -58,11 +58,6 @@ public struct ShelfSelection: Equatable, Sendable {
         }
     }
 
-    /// 矢印キーで、選んでいるものを前後へ動かす（動かしたあとは 1 つだけを選ぶ）
-    public mutating func move(by offset: Int, in order: [UUID]) {
-        move(by: offset, inUnits: order.map { [$0] })
-    }
-
     /// 矢印キーで、まとまり（スタック）を 1 つとして前後へ動かす
     /// - Parameter units: 並べて見せる単位ごとの ID
     public mutating func move(by offset: Int, inUnits units: [[UUID]]) {
@@ -101,10 +96,5 @@ public struct ShelfSelection: Equatable, Sendable {
         if let anchor, !existing.contains(anchor) {
             self.anchor = nil
         }
-    }
-
-    /// 選んでいるものを、棚に並んでいる順で返す
-    public func ordered(_ order: [UUID]) -> [UUID] {
-        order.filter { ids.contains($0) }
     }
 }

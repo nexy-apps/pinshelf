@@ -38,6 +38,7 @@ struct GeneralSettingsView: View {
                 }
             }
             .onChange(of: language) { _, newValue in
+                guard InterfaceLanguage.setting.value != newValue else { return }
                 InterfaceLanguage.setting.value = newValue
             }
 
@@ -94,8 +95,8 @@ struct GeneralSettingsView: View {
                         set: { updates.setChecksAutomatically($0) }
                     )) {
                         SettingTitle(
-                            "新しい版を自動で確かめる",
-                            info: "1 時間に 1 回、GitHub に新しい版がないかを確かめます。見つかると、メニューバーのアイコンの右下に下向きの矢印の印が付き、メニューのいちばん上から更新できます（画面には割り込みません）。オフにしても、メニューの「アップデートを確認…」でいつでも確かめられます。"
+                            "アップデートを自動で確かめる",
+                            info: "1 時間に 1 回、GitHub に新しいバージョンがないかを確かめます。見つかると、メニューバーのアイコンの右下に下向きの矢印の印が付き、メニューのいちばん上からアップデートできます（画面には割り込みません）。オフにしても、メニューの「アップデートを確認…」でいつでも確かめられます。"
                         )
                     }
                 }
@@ -114,7 +115,7 @@ struct GeneralSettingsView: View {
                 if updates.isAvailable {
                     SettingsNote(Self.lastCheckNote(updates.lastCheckDate))
                 } else {
-                    SettingsNote("このビルドには、更新ファイルを確かめる鍵が入っていないので、アップデートの確認は使えません。")
+                    SettingsNote("このビルドには、アップデートを確かめる鍵が入っていないので、アップデートの確認は使えません。")
                 }
             }
         }
@@ -125,10 +126,14 @@ struct GeneralSettingsView: View {
         }
     }
 
-    /// macOS と更新の仕組みに、今の状態を聞き直す（ログイン項目・自動で確かめるか・最後に確かめた日時）
+    /// macOS と更新の仕組みに、今の状態を聞き直す（ログイン項目・言語・自動で確かめるか・最後に確かめた日時）
     private func refreshSystemState() {
         launchAtLogin.refresh()
         updates.refresh()
+        let storedLanguage = InterfaceLanguage.setting.value
+        if language != storedLanguage {
+            language = storedLanguage
+        }
     }
 
     /// 最後に確かめた日時の説明

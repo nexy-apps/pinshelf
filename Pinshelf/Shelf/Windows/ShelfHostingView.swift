@@ -4,11 +4,13 @@ import SwiftUI
 /// 棚の中身を表示するビュー
 ///
 /// - アプリが前面になくても 1 回目のクリックから反応する
-/// - アプリが前面になくても、ポインタが入ったことを知らせる（出たことは PointerLeaveWatcher が位置で調べる）
+/// - アプリが前面になくても、ポインタの出入りを知らせる（出たことは PointerLeaveWatcher とも連携して調べる）
 final class ShelfHostingView<Content: View>: NSHostingView<Content> {
     var onPointerEntered: (() -> Void)?
     /// ポインタが棚の外へ出た（すぐに帯にたたむため）
     var onPointerExited: (() -> Void)?
+    /// 右クリックした（貼り付けの有効・無効を最新にするため）
+    var onRightMouseDown: (() -> Void)?
     /// ポインタが動いた（ビューの座標。左上が原点。棚の外へ出たら nil）。縁の上なら、出す大きさを変える形のポインタを返す
     var pointerMoved: ((CGPoint?) -> NSCursor?)?
     /// 大きさを変える形のポインタを出しているか（縁から離れたら、ふつうの矢印に戻すため）
@@ -51,6 +53,11 @@ final class ShelfHostingView<Content: View>: NSHostingView<Content> {
             }
             onPointerExited?()
         }
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        onRightMouseDown?()
+        super.rightMouseDown(with: event)
     }
 
     // MARK: - 縁のポインタの形

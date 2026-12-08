@@ -22,7 +22,7 @@ extension AppCoordinator {
         persistence.reportRestoredFiles(files)
     }
 
-    /// 保存しておいた浮いた棚を戻す（再起動したとき・最近閉じた棚を開き直すとき）
+    /// 保存しておいた棚を戻す（再起動したとき・最近閉じた棚を開き直すとき）
     /// - Returns: ファイルをどう戻せたかの数
     @discardableResult
     func restoreShelf(_ stored: StoredShelfWindow, using coding: any BookmarkCoding) -> FileRestoreTally {
@@ -49,8 +49,7 @@ extension AppCoordinator {
         // 画面端にしまっていた棚は、しまったまま戻す
         if let edge = stored.dockedEdge {
             let centerY = stored.dockedCenterY.map { CGFloat($0) } ?? frame.midY
-            let screen = NSScreen.containing(CGPoint(x: frame.midX, y: centerY)) ?? NSScreen.main
-            if let screen {
+            if let screen = NSScreen.containing(CGPoint(x: frame.midX, y: centerY)) {
                 shelf.dock(to: edge, on: screen, centerY: centerY, unfolded: false, animated: false)
             }
         }
@@ -69,7 +68,7 @@ extension AppCoordinator {
 
     /// 今の棚の保存内容（空の棚は残さない。お気に入りの棚は、空でも隠していても残す）
     ///
-    /// 画面端の棚も shelves に入れる（isEdgeShelf の印つき）。前の形式の edgeDriver は空にする。
+    /// 画面端の棚も shelves に入れる（isEdgeShelf の印つき）。前の形式の edgeShelf は空にする。
     func makeSnapshot() -> ShelfSnapshot {
         ShelfSnapshot(
             edgeShelfEdge: edgeDriver.edge,

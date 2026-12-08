@@ -52,7 +52,7 @@ struct SettingTitle: View {
 }
 
 /// 押すと説明を吹き出しで出す ⓘ のボタン
-struct InfoButton: View {
+private struct InfoButton: View {
     let text: LocalizedStringResource
     @State private var isShown = false
 
@@ -115,12 +115,22 @@ struct OptionPicker<Option: SettingsOption>: View where Option.AllCases: RandomA
 
 /// キー操作の一覧の 1 行
 struct KeyHintRow: View {
-    let action: LocalizedStringResource
-    let keys: LocalizedStringResource
+    private let action: LocalizedStringResource
+    private let keysText: Text
+
+    init(action: LocalizedStringResource, keys: LocalizedStringResource) {
+        self.action = action
+        self.keysText = Text(keys)
+    }
+
+    init(action: LocalizedStringResource, verbatimKeys: String) {
+        self.action = action
+        self.keysText = Text(verbatim: verbatimKeys)
+    }
 
     var body: some View {
         LabeledContent {
-            Text(keys)
+            keysText
                 .foregroundStyle(.secondary)
         } label: {
             Text(action)

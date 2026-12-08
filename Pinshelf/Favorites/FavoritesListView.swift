@@ -1,10 +1,9 @@
-import PinshelfCore
 import SwiftUI
 
-/// お気に入り一覧（お気に入りの棚を出す・お気に入りから削除する）
+/// お気に入り一覧（お気に入りの棚を出す・お気に入りから外す）
 ///
 /// - ダブルクリック・return・行の「出す」ボタン: 棚を出す（出していれば前に出す）
-/// - 右クリック・delete キー: お気に入りから削除（閉じていた棚は「最近閉じた棚」に入る）
+/// - 右クリック・delete キー: お気に入りから外す（閉じていた棚は「最近閉じた棚」に入る）
 struct FavoritesListView: View {
     let list: FavoriteShelvesList
     @State private var selection: Set<UUID> = []
@@ -15,7 +14,7 @@ struct FavoritesListView: View {
                 ContentUnavailableView {
                     Label("お気に入りの棚はありません", systemImage: "star")
                 } description: {
-                    Text("棚の … メニューの「お気に入り（閉じても残す）」で足せます。お気に入りの棚は、閉じても中身ごと残ります。")
+                    Text("棚の見出しの ☆、または … メニューの「お気に入り（閉じても残す）」で足せます。お気に入りの棚は、閉じても中身ごと残ります。")
                 }
             } else {
                 VStack(spacing: 0) {
@@ -26,14 +25,14 @@ struct FavoritesListView: View {
                         if !ids.isEmpty {
                             Button(ids.count == 1 ? "出す" : "\(ids.count) 個の棚を出す") { show(ids) }
                             Divider()
-                            Button(ids.count == 1 ? "お気に入りから削除" : "\(ids.count) 個の棚をお気に入りから削除") { remove(ids) }
+                            Button(ids.count == 1 ? "お気に入りから外す" : "\(ids.count) 個の棚をお気に入りから外す") { remove(ids) }
                         }
                     } primaryAction: { ids in
                         show(ids)
                     }
                     .onDeleteCommand { remove(selection) }
                     Divider()
-                    Text("ダブルクリックで出す・右クリックでお気に入りから削除")
+                    Text("ダブルクリックで出す・右クリックでお気に入りから外す")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(8)
@@ -67,7 +66,7 @@ private struct FavoriteShelfRow: View {
                         .lineLimit(1)
                     // 棚のメモ（何のために取っておいた棚か）
                     if let note = entry.note {
-                        Text("— \(note)")
+                        Text(verbatim: "— \(note)")
                             .lineLimit(1)
                             .foregroundStyle(.secondary)
                     }
@@ -81,6 +80,6 @@ private struct FavoriteShelfRow: View {
                 .controlSize(.small)
         }
         .padding(.vertical, 2)
-        .help(entry.isVisible ? "出している棚を前に出す" : "閉じている棚を、閉じたときの場所に出す")
+        .help(entry.isVisible ? "出している棚を前に出します" : "閉じている棚を出します")
     }
 }

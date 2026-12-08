@@ -59,8 +59,15 @@ struct InlineEditField: View {
 private final class OutsideInteractionWatcher {
     /// 入力欄と同じ枠のビュー
     weak var anchor: NSView?
-    private var monitors: [Any] = []
-    private var resignObserver: (any NSObjectProtocol)?
+    private nonisolated(unsafe) var monitors: [Any] = []
+    private nonisolated(unsafe) var resignObserver: (any NSObjectProtocol)?
+
+    deinit {
+        monitors.forEach(NSEvent.removeMonitor)
+        if let resignObserver {
+            NotificationCenter.default.removeObserver(resignObserver)
+        }
+    }
 
     /// - Parameter onOutside: 外を押した・キーウィンドウでなくなったとき。入力欄に見えている文字を渡す（読めなければ nil）
     func start(onOutside: @escaping @MainActor (String?) -> Void) {

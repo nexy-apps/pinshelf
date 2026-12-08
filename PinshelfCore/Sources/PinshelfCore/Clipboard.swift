@@ -42,16 +42,12 @@ public enum ClipboardFiles {
         guard existing.contains(name) else { return name }
         let base = (name as NSString).deletingPathExtension
         let ext = (name as NSString).pathExtension
+        let makeCandidate = { (n: Int) in ext.isEmpty ? "\(base) \(n)" : "\(base) \(n).\(ext)" }
         var number = 2
-        while existing.contains("\(base) \(number).\(ext)") {
+        while existing.contains(makeCandidate(number)) {
             number += 1
         }
-        return "\(base) \(number).\(ext)"
-    }
-
-    /// どの棚にも置いていない画像のファイル
-    public static func unreferenced(_ files: [URL], referencedPaths: Set<String>) -> [URL] {
-        files.filter { !referencedPaths.contains($0.standardizedFileURL.path) }
+        return makeCandidate(number)
     }
 
     /// 入れたばかりの画像を残しておく長さ（秒）。書き出してから棚に置くまでの間に、片付けで消してしまわないように
@@ -75,12 +71,15 @@ public enum ClipboardFiles {
         now: Date,
         gracePeriod: TimeInterval = gracePeriod
     ) -> CleanUpPlan {
-        let stale = Set(unreferenced(files.map(\.url), referencedPaths: referencedPaths))
-        let unreferencedFiles = files.filter { stale.contains($0.url) }
-        let isFresh = { (file: (url: URL, modified: Date)) in now.timeIntervalSince(file.modified) < gracePeriod }
-        return CleanUpPlan(
-            removable: unreferencedFiles.filter { !isFresh($0) }.map(\.url),
-            waiting: unreferencedFiles.filter(isFresh).map(\.url)
-        )
+        var removable: [URL] = []
+        var waiting: [URL] = []
+        for file in files where !referencedPaths.contains(file.url.standardizedFileURL.path) {
+            if now.timeIntervalSince(file.modified) < gracePeriod {
+                waiting.append(file.url)
+            } else {
+                removable.append(file.url)
+            }
+        }
+        return CleanUpPlan(removable: removable, waiting: waiting)
     }
 }

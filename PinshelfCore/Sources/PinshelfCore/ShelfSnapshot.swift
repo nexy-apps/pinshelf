@@ -192,7 +192,7 @@ public struct StoredRecentShelf: Codable, Equatable, Sendable {
     public var shelf: StoredShelfWindow
     public var closedAt: Date
 
-    public init(shelf: StoredShelfWindow, closedAt: Date) {
+    init(shelf: StoredShelfWindow, closedAt: Date) {
         self.shelf = shelf
         self.closedAt = closedAt
     }
@@ -201,7 +201,7 @@ public struct StoredRecentShelf: Codable, Equatable, Sendable {
 /// 最近閉じた棚（閉じた棚を覚えておき、開き直せるようにする）
 public struct RecentShelves: Equatable, Sendable {
     /// 覚えておく数
-    public static let limit = 10
+    static let limit = 10
 
     /// 新しいものが先
     public private(set) var entries: [StoredRecentShelf]
@@ -210,7 +210,7 @@ public struct RecentShelves: Equatable, Sendable {
         self.entries = Array(entries.prefix(Self.limit))
     }
 
-    public var isEmpty: Bool { entries.isEmpty }
+    var isEmpty: Bool { entries.isEmpty }
 
     /// 閉じた棚を覚える（空の棚は覚えない。同じ棚をもう一度閉じたら、前のものと入れ替える）
     public mutating func record(_ shelf: StoredShelfWindow, closedAt date: Date = .now) {
@@ -265,7 +265,7 @@ public struct FileRestoreTally: Sendable, Equatable {
         byBookmark + byPath + missing
     }
 
-    public static func + (lhs: FileRestoreTally, rhs: FileRestoreTally) -> FileRestoreTally {
+    static func + (lhs: FileRestoreTally, rhs: FileRestoreTally) -> FileRestoreTally {
         FileRestoreTally(
             byBookmark: lhs.byBookmark + rhs.byBookmark,
             byPath: lhs.byPath + rhs.byPath,
@@ -286,7 +286,7 @@ public struct RestoredShelf: Sendable {
     /// ファイルをどう戻せたかの数
     public var files: FileRestoreTally
 
-    public init(shelf: Shelf = Shelf(), bookmarks: [ShelfItem.ID: Data] = [:], files: FileRestoreTally = FileRestoreTally()) {
+    init(shelf: Shelf = Shelf(), bookmarks: [ShelfItem.ID: Data] = [:], files: FileRestoreTally = FileRestoreTally()) {
         self.shelf = shelf
         self.bookmarks = bookmarks
         self.files = files
@@ -316,26 +316,29 @@ public enum ShelfArchiver {
         var files = FileRestoreTally()
 
         for record in stored.items {
+            let content: ShelfItemContent
             switch record.content {
             case .file(let path, let bookmark):
                 if let bookmark, let resolved = coding.resolve(bookmark) {
-                    items.append(ShelfItem(id: record.id, content: .file(resolved.url), addedAt: record.addedAt, isLocked: record.isLocked, stackID: record.stackID))
+                    content = .file(resolved.url)
                     bookmarks[record.id] = resolved.bookmark
                     files.byBookmark += 1
                 } else if let url = coding.existingFile(atPath: path) {
-                    items.append(ShelfItem(id: record.id, content: .file(url), addedAt: record.addedAt, isLocked: record.isLocked, stackID: record.stackID))
+                    content = .file(url)
                     if let fresh = coding.makeBookmark(for: url) {
                         bookmarks[record.id] = fresh
                     }
                     files.byPath += 1
                 } else {
                     files.missing += 1
+                    continue
                 }
             case .link(let url):
-                items.append(ShelfItem(id: record.id, content: .link(url), addedAt: record.addedAt, isLocked: record.isLocked, stackID: record.stackID))
+                content = .link(url)
             case .text(let text):
-                items.append(ShelfItem(id: record.id, content: .text(text), addedAt: record.addedAt, isLocked: record.isLocked, stackID: record.stackID))
+                content = .text(text)
             }
+            items.append(ShelfItem(id: record.id, content: content, addedAt: record.addedAt, isLocked: record.isLocked, stackID: record.stackID))
         }
         return RestoredShelf(shelf: Shelf(items: items), bookmarks: bookmarks, files: files)
     }

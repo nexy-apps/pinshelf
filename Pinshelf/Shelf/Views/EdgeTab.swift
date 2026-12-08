@@ -27,7 +27,7 @@ struct EdgeTab: View {
             // アプリの印（空かどうかは、色と件数で見せる）
             AppSymbolImage(size: 14)
             if count > 0 {
-                Text("\(count)")
+                Text(verbatim: "\(count)")
                     .font(.caption2.monospacedDigit().bold())
                     // 件数が変わったときは、数字を滑らかに入れ替える
                     .contentTransition(.numericText())

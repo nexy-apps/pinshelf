@@ -29,7 +29,9 @@ struct TriggerSettingsView: View {
                     OptionPicker("出す端", selection: $edgePreference)
                     OptionPicker("出すとき", selection: $edgeRevealTiming)
                     OptionPicker("出す高さ", selection: $edgeVerticalPosition)
-                    SettingsNote(edgeVerticalPosition.explanation)
+                    if let explanation = edgeVerticalPosition.explanation {
+                        SettingsNote(explanation)
+                    }
                 }
                 .disabled(!triggerMode.usesEdge)
             } header: {
@@ -42,7 +44,7 @@ struct TriggerSettingsView: View {
                 Toggle(isOn: usesShake) {
                     SettingTitle(
                         "ドラッグ中にマウスを振ったら、棚を出す",
-                        info: "ドラッグ中にマウスを左右（または上下）に振ると、カーソルの位置に棚が出ます。"
+                        info: "ドラッグ中にマウスを左右（または上下）に振ると、ポインタの位置に棚が出ます。"
                     )
                 }
                 Group {
@@ -52,9 +54,11 @@ struct TriggerSettingsView: View {
                 }
                 .disabled(!triggerMode.usesShake)
                 OptionPicker("ドラッグ中に押すキー", selection: $triggerModifier)
-                SettingsNote(triggerModifier.explanation)
+                if let explanation = triggerModifier.explanation {
+                    SettingsNote(explanation)
+                }
             } header: {
-                Text("カーソルの位置に出す")
+                Text("ポインタの位置に出す")
             } footer: {
                 SettingsNote("振る・キーのどちらでも、1 回のドラッグで出す棚は 1 つまでです。何も置かずにドラッグを終えると閉じます。")
             }

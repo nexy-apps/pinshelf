@@ -7,7 +7,9 @@ extension AppCoordinator {
 
     func dragBegan(at location: CGPoint, startedIn window: NSWindow?) {
         settings = TriggerSettings(defaults: .standard)
-        hasOpenedShelfInThisDrag = false
+        dragEndCloseTask?.cancel()
+        dragEndCloseTask = nil
+        shelfOpenedInThisDrag = nil
 
         // 修飾キーで出すのは利用者がはっきり選んだ操作なので、自動では出さないアプリの中でも使える
         modifierDetector = ModifierTriggerDetector(
@@ -51,14 +53,12 @@ extension AppCoordinator {
         }
 
         // 振る・修飾キーを押すと、カーソルの位置に棚を出す（1 回のドラッグで 1 つまで）
-        guard !hasOpenedShelfInThisDrag else { return }
+        guard shelfOpenedInThisDrag == nil else { return }
         let shaken = isShakeArmed && shakeDetector.addSample(x: location.x, y: location.y, at: time)
         let keyPressed = modifierDetector.update(ModifierKeys(NSEvent.modifierFlags))
         if shaken || keyPressed {
-            hasOpenedShelfInThisDrag = true
             isShakeArmed = false
-            let shelf = openShelf(centeredAt: location)
-            shelvesOpenedInThisDrag.append(shelf)
+            shelfOpenedInThisDrag = openShelf(centeredAt: location)
         }
     }
 
@@ -73,21 +73,32 @@ extension AppCoordinator {
         isShakeArmed = false
 
         // ドロップの読み込みが終わるのを待ってから、空のままの棚を閉じる
-        let openedShelves = shelvesOpenedInThisDrag
-        shelvesOpenedInThisDrag.removeAll()
-        guard !openedShelves.isEmpty else { return }
-        Task {
+        let openedShelf = shelfOpenedInThisDrag
+        shelfOpenedInThisDrag = nil
+        guard let openedShelf else { return }
+        dragEndCloseTask?.cancel()
+        dragEndCloseTask = Task { [weak self, weak openedShelf] in
             try? await Task.sleep(for: .milliseconds(400))
-            for shelf in openedShelves where shelf.model.isEmpty && shelf.model.isSettled {
-                shelf.close()
+            // 重いドロップの読み込み中なら、終わるまで少し待つ
+            for _ in 0..<10 {
+                guard !Task.isCancelled, let openedShelf else { return }
+                if openedShelf.model.isSettled { break }
+                try? await Task.sleep(for: .milliseconds(200))
             }
+            guard !Task.isCancelled, let self, let openedShelf else { return }
+            if openedShelf.model.isEmpty,
+               openedShelf.model.isSettled,
+               !openedShelf.state.isFavorite,
+               openedShelf.state.editing == nil,
+               !openedShelf.panel.frame.contains(NSEvent.mouseLocation) {
+                openedShelf.close()
+            }
+            self.dragEndCloseTask = nil
         }
     }
-}
 
-extension AppCoordinator {
-    /// ドラッグに合わせて自分で出し入れする、しまった棚（隠している棚は除く。画面端の棚も、ほかの棚と同じく自分でする）
-    fileprivate var shelvesFollowingDrag: [ShelfController] {
+    /// ドラッグに合わせて自分で出し入れする棚（隠している棚は除く）
+    private var shelvesFollowingDrag: [ShelfController] {
         shelves.filter { !$0.isHidden }
     }
 }

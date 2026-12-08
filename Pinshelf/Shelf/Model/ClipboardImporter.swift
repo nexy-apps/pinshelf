@@ -34,7 +34,7 @@ enum ClipboardImporter {
            let url = saveImage(data, isPNG: type == .png, at: now) {
             return [.file(url)]
         }
-        return PasteboardReader.contents(from: pasteboard)
+        return PasteboardReader.nonFileContents(from: pasteboard)
     }
 
     private static func saveImage(_ data: Data, isPNG: Bool, at date: Date) -> URL? {

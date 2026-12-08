@@ -15,8 +15,8 @@ struct IgnoredAppsSettingsView: View {
                 }
                 ForEach(bundleIDs, id: \.self) { bundleID in
                     HStack(spacing: 8) {
-                        Image(nsImage: AppInfo.icon(for: bundleID, size: 20))
-                        Text(AppInfo.name(for: bundleID))
+                        Image(nsImage: AppBundleInfo.icon(for: bundleID, size: 20))
+                        Text(AppBundleInfo.name(for: bundleID))
                         Spacer()
                         Button {
                             remove(bundleID)
@@ -54,9 +54,9 @@ struct IgnoredAppsSettingsView: View {
                     add([bundleID])
                 } label: {
                     Label {
-                        Text(AppInfo.name(for: bundleID))
+                        Text(AppBundleInfo.name(for: bundleID))
                     } icon: {
-                        Image(nsImage: AppInfo.icon(for: bundleID, size: 16))
+                        Image(nsImage: AppBundleInfo.icon(for: bundleID, size: 16))
                     }
                 }
             }
@@ -69,11 +69,16 @@ struct IgnoredAppsSettingsView: View {
     /// 起動中のアプリのうち、まだ一覧にないもの
     private var runningApps: [String] {
         let own = Bundle.main.bundleIdentifier
-        let ids = NSWorkspace.shared.runningApplications
-            .filter { $0.activationPolicy == .regular }
-            .compactMap(\.bundleIdentifier)
-            .filter { $0 != own && !bundleIDs.contains($0) }
-        return Array(Set(ids)).sorted { AppInfo.name(for: $0).localizedStandardCompare(AppInfo.name(for: $1)) == .orderedAscending }
+        let ids = Set(
+            NSWorkspace.shared.runningApplications
+                .filter { $0.activationPolicy == .regular }
+                .compactMap(\.bundleIdentifier)
+                .filter { $0 != own && !bundleIDs.contains($0) }
+        )
+        return ids
+            .map { (id: $0, name: AppBundleInfo.name(for: $0)) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .map(\.id)
     }
 
     private func add(_ ids: [String]) {
@@ -107,7 +112,7 @@ struct IgnoredAppsSettingsView: View {
 }
 
 /// バンドル ID からアプリの名前とアイコンを引く
-enum AppInfo {
+private enum AppBundleInfo {
     static func name(for bundleID: String) -> String {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return bundleID }
         let name = FileManager.default.displayName(atPath: url.path)

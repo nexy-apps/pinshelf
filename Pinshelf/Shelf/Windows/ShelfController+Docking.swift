@@ -102,6 +102,9 @@ extension ShelfController {
     /// - Parameter waitForEntry: true なら、ポインタが一度棚に入るまで引っ込めない（メニューから出したときなど）
     func unfold(byDrag: Bool = false, waitForEntry: Bool = false) {
         guard state.isFolded else { return }
+        dragEndTask?.cancel()
+        dragEndTask = nil
+        model.refreshCanPaste()
         // 枠が広がると、棚が端から滑り出るように開く
         withAnimation(ShelfMotion.animation) {
             state.isUnfolded = true
@@ -116,6 +119,8 @@ extension ShelfController {
     /// 開いた棚を、端の帯にたたむ
     func fold() {
         guard state.isDocked, state.isUnfolded else { return }
+        dragEndTask?.cancel()
+        dragEndTask = nil
         previewSource.close()
         pointerWatcher.stop()
         // すぐに動き出して、画面の端に向かってなめらかに止まる。棚は、滑り込んでいる間は見えたままにする
@@ -128,9 +133,9 @@ extension ShelfController {
 
     /// 開いた棚を帯にたたむ（見出しの › ボタン・ポインタが離れたとき）
     ///
-    /// 空になった画面端の棚は、帯を残さずに閉じる（次のドラッグで、また端に出る。設定で残すようにもできる）。
+    /// 空になった画面の端の棚は、帯を残さずに閉じる（設定で残すようにもできる。お気に入りの棚は残す）。
     func foldOrClose() {
-        if state.isEdgeShelf, closesWhenEmpty {
+        if closesWhenEmpty {
             close()
         } else {
             fold()
@@ -215,9 +220,11 @@ extension ShelfController {
     /// ドラッグが終わった（落としたあともポインタが棚の上にあれば、離れるまで出しておく）
     func dragEnded() {
         guard isUnfoldedByDrag else { return }
-        Task {
+        dragEndTask?.cancel()
+        dragEndTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(350))
-            guard self.isUnfoldedByDrag else { return }
+            guard !Task.isCancelled, let self, self.isUnfoldedByDrag else { return }
+            self.dragEndTask = nil
             self.finishDragUnfold()
         }
     }
@@ -239,13 +246,13 @@ extension ShelfController {
 
     /// 画面端の棚にする（ドラッグに合わせて出し入れする）
     func becomeEdgeShelf() {
-        state.isEdgeShelf = true
+        isEdgeShelf = true
     }
 
     /// 画面端の棚をやめる（浮かせた・閉じた・隠したとき）
     func resignEdgeShelf() {
-        guard state.isEdgeShelf else { return }
-        state.isEdgeShelf = false
+        guard isEdgeShelf else { return }
+        isEdgeShelf = false
         onResignEdgeShelf?(self)
     }
 
@@ -255,7 +262,7 @@ extension ShelfController {
     func finishUserMove() {
         let frame = panel.frame
         let pointer = NSEvent.mouseLocation
-        guard let screen = NSScreen.containing(pointer) ?? NSScreen.containing(CGPoint(x: frame.midX, y: frame.midY)) else { return }
+        guard let screen = NSScreen.containing(pointer) else { return }
 
         switch state.placement {
         case .floating:

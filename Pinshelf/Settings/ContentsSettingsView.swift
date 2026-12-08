@@ -30,11 +30,11 @@ struct ContentsSettingsView: View {
             Section("棚のキー操作") {
                 KeyHintRow(action: "Quick Look で見る", keys: "スペース・⌘Y")
                 KeyHintRow(action: "開く", keys: "ダブルクリック・⌘O")
-                KeyHintRow(action: "すべて選ぶ", keys: "⌘A")
-                KeyHintRow(action: "クリップボードから貼り付ける", keys: "⌘V")
-                KeyHintRow(action: "ロックする・外す", keys: "⌘L")
-                KeyHintRow(action: "棚から外す", keys: "delete")
-                KeyHintRow(action: "外したものを戻す", keys: "⌘Z")
+                KeyHintRow(action: "すべて選ぶ", verbatimKeys: "⌘A")
+                KeyHintRow(action: "クリップボードから貼り付ける", verbatimKeys: "⌘V")
+                KeyHintRow(action: "ロックする・外す", verbatimKeys: "⌘L")
+                KeyHintRow(action: "選んだものを棚から外す", keys: "delete")
+                KeyHintRow(action: "外したものを戻す", verbatimKeys: "⌘Z")
                 KeyHintRow(action: "コピーで取り出す", keys: "⌥ を押しながらドラッグ")
             }
         }

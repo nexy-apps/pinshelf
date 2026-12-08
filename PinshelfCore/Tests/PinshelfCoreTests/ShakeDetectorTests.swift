@@ -51,6 +51,14 @@ struct ShakeDetectorTests {
         #expect(detections(samples, .light) == 1)
     }
 
+    @Test("「ふつう」は 25pt の往復では出ず、50pt なら出る")
+    func normalNeedsMediumStrokes() {
+        let small = path(from: (0, 0), through: horizontalStrokes(count: 8, amplitude: 25), segmentDuration: 0.1)
+        let medium = path(from: (0, 0), through: horizontalStrokes(count: 8, amplitude: 50), segmentDuration: 0.1)
+        #expect(detections(small, .normal) == 0)
+        #expect(detections(medium, .normal) == 1)
+    }
+
     @Test("「しっかり」は 40pt の往復では出ず、80pt なら出る")
     func firmNeedsLargerStrokes() {
         let small = path(from: (0, 0), through: horizontalStrokes(count: 8, amplitude: 40), segmentDuration: 0.1)
@@ -102,7 +110,9 @@ struct ShakeDetectorTests {
 
     @Test("一度見つけたら、続けて振っても次の条件がそろうまで出さない")
     func resetsAfterDetection() {
-        let samples = path(from: (0, 0), through: horizontalStrokes(count: 6, amplitude: 40), segmentDuration: 0.1)
-        #expect(detections(samples, .light) == 1)
+        let sixStrokes = path(from: (0, 0), through: horizontalStrokes(count: 6, amplitude: 40), segmentDuration: 0.1)
+        #expect(detections(sixStrokes, .light) == 1)
+        let eightStrokes = path(from: (0, 0), through: horizontalStrokes(count: 8, amplitude: 40), segmentDuration: 0.1)
+        #expect(detections(eightStrokes, .light) == 2)
     }
 }

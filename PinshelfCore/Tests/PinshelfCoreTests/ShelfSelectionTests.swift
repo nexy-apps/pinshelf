@@ -6,6 +6,7 @@ import Testing
 struct ShelfSelectionTests {
     /// 棚に並んでいる 5 つのもの
     let order = (0..<5).map { _ in UUID() }
+    private var singleUnits: [[UUID]] { order.map { [$0] } }
 
     @Test("ふつうのクリックは、それだけを選ぶ")
     func plainClick() {
@@ -31,10 +32,10 @@ struct ShelfSelectionTests {
         var selection = ShelfSelection()
         selection.click(order[1], in: order, modifier: .none)
         selection.click(order[3], in: order, modifier: .range)
-        #expect(selection.ordered(order) == [order[1], order[2], order[3]])
+        #expect(order.filter(selection.contains) == [order[1], order[2], order[3]])
         // 起点は動かないので、反対側へ広げ直せる
         selection.click(order[0], in: order, modifier: .range)
-        #expect(selection.ordered(order) == [order[0], order[1]])
+        #expect(order.filter(selection.contains) == [order[0], order[1]])
     }
 
     @Test("起点がないときの ⇧ クリックは、ふつうのクリックと同じ")
@@ -48,22 +49,22 @@ struct ShelfSelectionTests {
     func moveSelection() {
         var selection = ShelfSelection()
         selection.click(order[3], in: order, modifier: .none)
-        selection.move(by: 1, in: order)
+        selection.move(by: 1, inUnits: singleUnits)
         #expect(selection.ids == [order[4]])
-        selection.move(by: 1, in: order)
+        selection.move(by: 1, inUnits: singleUnits)
         #expect(selection.ids == [order[4]])
-        selection.move(by: -2, in: order)
+        selection.move(by: -2, inUnits: singleUnits)
         #expect(selection.ids == [order[2]])
     }
 
     @Test("何も選んでいないときの矢印キーは、進む向きの端から選ぶ")
     func moveFromNothing() {
         var forward = ShelfSelection()
-        forward.move(by: 1, in: order)
+        forward.move(by: 1, inUnits: singleUnits)
         #expect(forward.ids == [order[0]])
 
         var backward = ShelfSelection()
-        backward.move(by: -1, in: order)
+        backward.move(by: -1, inUnits: singleUnits)
         #expect(backward.ids == [order[4]])
     }
 
@@ -104,7 +105,7 @@ struct ShelfSelectionTests {
         var selection = ShelfSelection()
         selection.click(order[0], in: order, modifier: .none)
         selection.click(unit: [order[2], order[3]], in: order, modifier: .range)
-        #expect(selection.ordered(order) == [order[0], order[1], order[2], order[3]])
+        #expect(order.filter(selection.contains) == [order[0], order[1], order[2], order[3]])
     }
 
     @Test("矢印キーはスタックを 1 つとして動く")

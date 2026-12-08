@@ -19,7 +19,7 @@ public enum ShelfExpiryOption: String, CaseIterable, Codable, Sendable {
     }
 
     /// 選んだときからの期限の時刻（「今日だけ」は、次の日の 0 時）
-    public func deadline(from date: Date, calendar: Calendar = .current) -> Date {
+    func deadline(from date: Date, calendar: Calendar = .current) -> Date {
         let base = self == .today ? calendar.startOfDay(for: date) : date
         return calendar.date(byAdding: .day, value: days, to: base) ?? base.addingTimeInterval(Double(days) * 24 * 60 * 60)
     }
@@ -32,7 +32,7 @@ public struct ShelfExpiry: Codable, Equatable, Sendable {
     /// 期限の時刻
     public var expiresAt: Date
 
-    public init(option: ShelfExpiryOption, expiresAt: Date) {
+    init(option: ShelfExpiryOption, expiresAt: Date) {
         self.option = option
         self.expiresAt = expiresAt
     }
