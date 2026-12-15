@@ -12,7 +12,7 @@
 
 ## ID・署名・配布・共通ルール
 - 詳細は共通ノート「Pinシリーズの決まり.html」「不具合・改善の依頼の窓口.html」を参照。
-- アプリ ID: `app.nexy.pinshelf`（開発 `.dev`・更新試験 `.updatetest`・テスト `.tests`）。画面表示名は `Pinshelf` / `Pinshelf Dev` / `Pinshelf UpdateTest`（`CFBundleDisplayName` のみ変え `PRODUCT_NAME` は変えない）。
+- アプリ ID: `app.nexy.Pinshelf`（開発 `.dev`・更新試験 `.updatetest`・テスト `.tests`）。画面表示名は `Pinshelf` / `Pinshelf Dev` / `Pinshelf UpdateTest`（`CFBundleDisplayName` のみ変え `PRODUCT_NAME` は変えない）。
 - 証明書は 2 本で運用: 開発用 `nexy Dev Signing`（ログインキーチェーン）、配る版用 `nexy Release Signing` と Sparkle 更新鍵は鍵付きキーチェーン（金庫。詳細は共通ノート「Pinシリーズの決まり.html」参照）で管理する。**AI は金庫に触れない（読むだけの `security` コマンドも実行しない）**。
 - アドホック署名は `ADHOC=1` を明示したときのみ（`make dist`・`make publish` では使用不可）。`make dist`・`make publish` は利用者のターミナルで実行する。
 - 共通部品（`feedback-kit-swift` 等）のタグは一度付けたら動かさず、修正時は新しいバージョンを付けて Swift Package Manager の `exactVersion` を上げる。
@@ -32,7 +32,7 @@
 
 ## AI の作業環境（砂場）でのビルド・テスト
 - 共通: `export CLANG_MODULE_CACHE_PATH="$TMPDIR/pinshelf-clang-cache"`
-- ビルド: `/usr/bin/make build XCODEBUILD_FLAGS="OTHER_SWIFT_FLAGS='$$(inherited) -disable-sandbox'"`（ファイル追加時は `make build`、直接 `xcodebuild` するなら先に `xcodegen generate`）
+- ビルド: `/usr/bin/make build XCODEBUILD_FLAGS="OTHER_SWIFT_FLAGS='\$\$(inherited) -disable-sandbox'"`（ファイル追加時は `make build`、直接 `xcodebuild` するなら先に `xcodegen generate`）
 - テスト: `/usr/bin/make test SWIFT_TEST_FLAGS=--disable-sandbox`（`PinshelfCore` は静的ライブラリターゲット。`xcodebuild test` は不可）
 - アプリの起動（`open`・`make run`）は砂場で効かないため起動確認は利用者へ依頼する。起動クラッシュの有無だけは `$TMPDIR` にコピーして `codesign --force --deep --sign -` で entitlement を外し、`perl -e 'alarm 3; exec @ARGV' <実行ファイル>` で確認できる（終了コード 142 なら起動処理は通過）。
 
