@@ -15,13 +15,13 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" width="800" alt="ファイルの並んだ「書類」のウィンドウの横に、名前「あとで送る」のお気に入りの浮いた棚と、画面の右端で開いた棚が並び、右下には件数「5」の帯にたたんだ棚がある様子">
+  <img src="docs/images/hero.png" width="800" alt="ファイルの並んだ「書類」のウインドウの横に、名前「あとで送る」のお気に入りの浮いた棚と、画面の右端で開いた棚が並び、右下には件数「5」の帯にたたんだ棚がある様子">
 </p>
 
 > [!NOTE]
 > **いまは β 版です。** 思わぬ不具合があるかもしれません。見つけたら、メニューバーのアイコン →「不具合の報告・改善の依頼…」から教えてください（GitHub のアカウントは要りません）。操作や設定の保存形式は、正式版までに変わることがあります。
 
-> **English:** Pinshelf is a macOS menu bar app that gives you a temporary "shelf" for the files you are dragging. Start a drag and a shelf slides out from the edge of the screen, or shake the cursor to open one right where you are. Drop files, text, or links on it, then drag them out wherever you need them.
+> **English:** Pinshelf is a macOS menu bar app that gives you a temporary "shelf" for the files you are dragging. Start a drag and a shelf slides out from the edge of the screen, or shake the pointer to open one right where you are. Drop files, text, or links on it, then drag them out wherever you need them.
 >
 > - **Languages:** English and Japanese. By default, Pinshelf uses Japanese if your Mac's primary language is Japanese, and English otherwise. You can also choose a language in Settings > General > Language (Pinshelf reopens to switch).
 > - **Download:** Get `Pinshelf-<version>.dmg` from [Releases](https://github.com/nexy-apps/pinshelf/releases) and drag Pinshelf to Applications. Requires macOS 26 or later. Pinshelf is not notarized, so macOS blocks it the first time: click "Done", then go to System Settings > Privacy & Security and click "Open Anyway". After that, Pinshelf updates itself from the menu bar.
@@ -29,55 +29,55 @@
 
 ## 使い方
 
-1. **置く**：ファイルをドラッグし始めると、画面の端に細い帯が出ます。帯の近くまで運ぶと棚が開くので、そのまま落とします。離れると、棚は帯にたたみます
+1. **置く**：ファイルをドラッグし始めると、画面の端に細い帯が出ます。帯の近くまでドラッグすると棚が開くので、そのままドロップします。離れると、棚は帯にたたまれます
 
    <p align="center">
-     <img src="docs/images/edge.gif" width="800" alt="「企画書.pdf」をドラッグし始めると画面の右端に帯が出て、近づくと棚が開き、落とすと棚に入り、離れると件数「1」の帯にたたむ様子">
+     <img src="docs/images/edge.gif" width="800" alt="「企画書.pdf」をドラッグし始めると画面の右端に帯が出て、近づくと棚が開き、ドロップすると棚に入り、離れると件数「1」の帯にたたまれる様子">
    </p>
 
-2. **その場に出す**：ドラッグ中にマウスを軽く振るか ⇧ を押すと、カーソルの位置に棚が出ます。浮いた棚は、画面の端まで運ぶと帯にしまえます
+2. **その場に出す**：ドラッグ中にマウスを軽く振るか ⇧ を押すと、ポインタの位置に棚が出ます。浮いた棚は、画面の端までドラッグすると帯にしまえます
 
    <p align="center">
-     <img src="docs/images/shake.gif" width="800" alt="「企画書.pdf」をドラッグしたまま左右に軽く振ると、カーソルの位置に空の棚が出て、落とすと棚に入る様子">
+     <img src="docs/images/shake.gif" width="800" alt="「企画書.pdf」をドラッグしたまま左右に軽く振ると、ポインタの位置に空の棚が出て、ドロップすると棚に入る様子">
    </p>
 
 3. **取り出す**：棚からほかのアプリへドラッグします。Finder と同じく、同じディスクなら移動、⌥ を押しながらならコピーです。⌘L でロックしたものは、取り出しても棚に残ります
 
    <p align="center">
-     <img src="docs/images/drag-out.gif" width="800" alt="棚の「企画書.pdf」を「提出用」のフォルダのウィンドウへドラッグして落とすと、ウィンドウに移り、棚の中身が 2 個から 1 個になる様子">
+     <img src="docs/images/drag-out.gif" width="800" alt="棚の「企画書.pdf」を「提出用」のフォルダのウインドウへドラッグしてドロップすると、ウインドウに移り、棚の中身が 2 個から 1 個になる様子">
    </p>
 
 4. **とっておく**：見出しの ☆ を押すと ★ になり、お気に入りの棚になります。閉じても中身ごと残り、メニューバーの「お気に入りの棚」や「お気に入り一覧…」から出し直せます
 
    <p align="center">
-     <img src="docs/images/favorites.gif" width="800" alt="棚「あとで送る」の見出しの ☆ を押すと ★ になってお気に入り一覧に入り、✕ で閉じても一覧に「閉じている」として残り、一覧の「出す」で同じ場所に出し直される様子">
+     <img src="docs/images/favorites.gif" width="800" alt="棚「あとで送る」の見出しの ☆ を押すと ★ になってお気に入り一覧に入り、✕ で閉じても一覧に「隠している」として残り、一覧の「出す」で同じ場所に出し直される様子">
    </p>
 
 ## できること
 
-- **画面の端に出す**：ファイルをドラッグし始めると、画面の端に細い帯が出ます。帯の近くまで運ぶと棚が開き、そのまま落とせます。左右どちらの端に出すか・出す高さ（カーソルの高さについてくることもできます）・出すときを選べます
-- **振って出す・キーで出す**：ドラッグ中にマウスを軽く振るか、決めたキー（初期設定は ⇧）を押すと、カーソルの位置に棚が出ます
-- **画面の端にしまう**：浮いた棚を画面の端まで運ぶと、細い帯にたたんでしまえます。帯の近くに来ると開き、離れるとたたみます。見出しのピンで、棚ごとに開いたままにもできます
+- **画面の端に出す**：ファイルをドラッグし始めると、画面の端に細い帯が出ます。帯の近くまでドラッグすると棚が開き、そのままドロップできます。左右どちらの端に出すか・出す高さ（ポインタの高さについてくることもできます）・出すときを選べます
+- **振って出す・キーで出す**：ドラッグ中にマウスを軽く振るか、決めたキー（初期設定は ⇧）を押すと、ポインタの位置に棚が出ます
+- **画面の端にしまう**：浮いた棚を画面の端までドラッグすると、細い帯にたたんでしまえます。帯の近くに来ると開き、離れるとたたまれます。見出しのピンで、棚ごとに開いたままにもできます
 - **取り出す**：棚からほかのアプリへドラッグで取り出せます（Finder と同じく、同じディスクなら移動、⌥ でコピー）。棚から棚へも移せます
 - **中身の扱い**：Quick Look（スペースキー）・ロック（取り出しても残す）・スタック（一緒に置いたものをまとめる）・元に戻す（⌘Z）
 - **棚の名前・色・お気に入り**：お気に入りの棚は閉じても中身ごと残り、メニューバーや「お気に入り一覧」から出し直せます。閉じた棚は「最近閉じた棚」から開き直せます
-- **メモと自動で片付ける**：棚に 1 行のメモを付けられます。「自動で片付ける」（今日の終わり・3 日後・1 週間後）を選ぶと、その時間にロックしていないものを自動で外します（⌘Z と「最近閉じた棚」から戻せます）
+- **メモと自動で片付ける**：棚に 1 行のメモを付けられます。「自動で片付ける」（今日の終わり・3 日後・1 週間後）を選ぶと、その時間にロックしていないものを自動で外します（⌘Z や「最近閉じた棚」から戻せます）
 - **大きさ**：棚の縁をつかんで大きさを変えられます。画面の端にあるとき・浮いているときの標準の大きさも決められます
-- **メニューバー・クリップボード・右クリックから入れる**：メニューバーのアイコンに落とすか、ショートカット（初期設定は ⌥⇧V）で、コピー中のものを棚に入れられます。Finder などの右クリック →「サービス」→「Pinshelf の棚に入れる…」で、入れる棚を選んで入れることもできます
+- **メニューバー・クリップボード・右クリックから入れる**：メニューバーのアイコンにドロップするか、ショートカット（初期設定は ⌥⇧V）で、コピーしたものを棚に入れられます。Finder などの右クリック →「サービス」→「Pinshelf の棚に入れる…」で、入れる棚を選んで入れることもできます
 - **再起動しても残す**：棚の中身・位置・大きさを残し、再起動しても元に戻します。ログイン時に起動もできます
-- **アップデート**：新しい版を 1 時間に 1 回確かめ、メニューバーのアイコンの印とメニューで知らせます（画面には割り込みません）。メニューから、そのまま更新できます
-- **日本語と英語**：初めは「自動」で、Mac のいちばん上の言語が日本語なら日本語、ほかは English で出ます。設定の「一般」→「言語」で、日本語か English を選ぶこともできます（開き直すと切り替わります）
+- **アップデート**：新しいバージョンを 1 時間に 1 回確認し、メニューバーアイコンの印とメニューで知らせます（画面には割り込みません）。メニューから、そのままアップデートできます
+- **日本語と英語**：初めは「自動」で、Mac のいちばん上の言語が日本語なら日本語、ほかは English で表示されます。設定の「一般」→「言語」で、日本語か English を選ぶこともできます（開き直すと切り替わります）
 - アクセシビリティなどの許可は要りません。フルスクリーンのアプリの上や、別のデスクトップでも使えます
 
 くわしい操作は [docs/USAGE.md](docs/USAGE.md) を見てください。
 
 ## ダウンロード
 
-[Releases](https://github.com/nexy-apps/pinshelf/releases) から `Pinshelf-<版>.dmg` をダウンロードして開き、`Pinshelf` を `Applications`（アプリケーションフォルダ）へドラッグしてください（`.zip` もあります。展開して `Pinshelf.app` を入れる形で、中身は同じです）。macOS 26 以降で、Intel と Apple Silicon のどちらの Mac でも動きます。
+[Releases](https://github.com/nexy-apps/pinshelf/releases) から `Pinshelf-<バージョン>.dmg` をダウンロードして開き、`Pinshelf` を `Applications`（アプリケーションフォルダ）へドラッグしてください（`.zip` もあります。展開して `Pinshelf.app` を入れる形で、中身は同じです）。macOS 26 以降で、Intel と Apple Silicon のどちらの Mac でも動きます。
 
 **本物の Pinshelf は、この [Releases](https://github.com/nexy-apps/pinshelf/releases) からだけ配っています。** ほかの場所で配られているものは、作者が作ったものではありません。
 
-作者が自分で作った証明書（nexy Release Signing）で署名していますが、Apple の公証は受けていないので、初めて開くときに macOS に止められます。「"Pinshelf.app"は開いていません」「Apple は、"Pinshelf.app"に Mac に損害を与えたり、プライバシーを侵害する可能性のあるマルウェアが含まれていないことを検証できませんでした。」と出て、「ゴミ箱に入れる」と「完了」のボタンが並びます（macOS の版によって、文は少し違います）。
+作者が自分で作った証明書（nexy Release Signing）で署名していますが、Apple の公証は受けていないので、初めて開くときに macOS に止められます。「"Pinshelf.app"は開いていません」「Apple は、"Pinshelf.app"に Mac に損害を与えたり、プライバシーを侵害する可能性のあるマルウェアが含まれていないことを検証できませんでした。」と出て、「ゴミ箱に入れる」と「完了」のボタンが並びます（macOS のバージョンによって、文は少し違います）。
 
 次のどちらかで開けます。一度開けば、次からは止められません。
 
@@ -91,7 +91,7 @@
 **ターミナルから**
 
 1. 「完了」を押す
-2. ターミナルで次を流す
+2. ターミナルで次を実行する
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/Pinshelf.app
@@ -101,9 +101,9 @@
 
 開くと、メニューバーに Pinshelf のアイコンが出ます（Dock には出ません）。ファイルをドラッグし始めると、画面の端に棚が出ます。出し方は、メニューバーのアイコン →「設定…」で変えられます。
 
-入れたあとは、アプリの中から新しい版に更新できます（メニューバーのアイコン →「アップデートを確認…」。自動でも確かめます）。更新のときは、「このまま開く」は要りません。
+入れたあとは、アプリの中から新しいバージョンにアップデートできます（メニューバーのアイコン →「アップデートを確認…」。自動でも確認します）。アップデートのときは、「このまま開く」は要りません。
 
-2026-11 に、アプリの ID と署名を変えて、版を 0.1.0 から出し直しました。それより前の β 版（ID `app.pinshelf.Pinshelf`）からは更新できないので、使っていた場合は、ここから入れ直してください（前の版の棚と設定は引き継がれません）。
+2026-11 に、アプリの ID と署名を変えて、バージョン 0.1.0 から出し直しました。それより前の β 版（ID `app.pinshelf.Pinshelf`）からは更新できないので、使っていた場合は、ここから入れ直してください（それ以前の棚と設定は引き継がれません）。
 
 ## ソースからビルド
 
@@ -135,7 +135,7 @@ make install
 
 初めてビルドするときに、更新の仕組み（[Sparkle](https://sparkle-project.org)）の配布物を GitHub から取り寄せて、`Vendor/Sparkle` に置きます（ネットワークが要ります。取り寄せたファイルは、決めてある SHA-256 と合うことを確かめてから使います）。
 
-### 新しい版にする
+### 新しいバージョンにする
 
 ```bash
 cd pinshelf
@@ -158,20 +158,20 @@ make uninstall
 | コマンド | 内容 |
 |---|---|
 | `make cert` | 開発用の証明書（`nexy Dev Signing`）を作る（最初に一度だけ。作者以外は `DEV_CERT="〇〇 Dev Signing"` で自分の名前にできる） |
-| `make setup` | push の前に自動テストを流す git hooks を有効にする（最初に一度だけ） |
+| `make setup` | push の前に自動テストを実行する git hooks を有効にする（最初に一度だけ） |
 | `make run` | 開発用（Debug。速くビルドできる）にビルドし、動いている Pinshelf Dev を終了して、`/Applications/Pinshelf Dev.app` に置き換えて起動する（コードを直しては試すときに） |
 | `make build` | 開発用にビルドするだけ |
 | `make test` | テストを動かす（アプリは起動しない） |
 | `make install` | 配る版と同じ設定でビルドし、`make run` と同じ `/Applications/Pinshelf Dev.app` に入れる（起動はしない。配る版に近い形で動きを確かめるときに。配る版の Pinshelf とは別のアプリとして並ぶ） |
 | `make uninstall` | `/Applications/Pinshelf Dev.app` を削除する（`make run`・`make install` のどちらで入れたものも。設定と棚の中身は残る） |
-| `make dist` | Releases に置く DMG と zip（`dist/Pinshelf-<版>.dmg`・`.zip`・`.sha256`）を作る（作者だけ。金庫を開けて、配る版用の証明書で署名する。パスワードを聞かれる） |
-| `make publish` | DMG と zip を作り、GitHub に Release（タグ `v<版>`）を作ってアップロードする（作者だけ）。β 版は `make publish BETA=1`（タグ `v<版>-beta.1`・プレリリース）。zip に金庫の中の鍵で署名し、版の一覧（`appcast.xml`）を作って、置き場所（[nexy-apps.github.io](https://github.com/nexy-apps/nexy-apps.github.io)）に送るまで行う（コミット済みで、GitHub の main と同じ状態からだけ動く） |
+| `make dist` | Releases に置く DMG と zip（`dist/Pinshelf-<バージョン>.dmg`・`.zip`・`.sha256`）を作る（作者だけ。金庫を開けて、配る版用の証明書で署名する。パスワードを聞かれる） |
+| `make publish` | DMG と zip を作り、GitHub に Release（タグ `v<バージョン>`）を作ってアップロードする（作者だけ）。β 版は `make publish BETA=1`（タグ `v<バージョン>-beta.1`・プレリリース）。zip に金庫の中の鍵で署名し、版の一覧（`appcast.xml`）を作って、置き場所（[nexy-apps.github.io](https://github.com/nexy-apps/nexy-apps.github.io)）に送るまで行う（コミット済みで、GitHub の main と同じ状態からだけ動く） |
 | `make update-test` | 更新を、手元で通しで試す（別の ID の試験用アプリを 2 つの版で作り、手元のサーバーから配る。[docs/TESTING.md](docs/TESTING.md)） |
-| `make update-test-log` | 更新の試験のあいだの macOS の記録を、`build/update-test/system.log` に書き出す（うまくいかないときの手がかり） |
+| `make update-test-log` | 更新の試験の間の macOS の記録を、`build/update-test/system.log` に書き出す（うまくいかないときの手がかり） |
 | `make stop` | 動いている Pinshelf Dev を終了する（何を止めたかを出す。棚を保存してから終わるのを待ち、8 秒たっても終わらなければ強制終了する。配る版の Pinshelf は止めない） |
 | `make generate` | `Pinshelf.xcodeproj` を作るだけ（Xcode で開くとき） |
 | `make icon` | アプリのアイコンを描き直す（`scripts/make-app-icon.swift` を変えたとき） |
-| `make readme-images` | README の見本の画像（`docs/images/`）を作り直す（棚の見た目を変えたとき。作っている間、画面に棚やウィンドウが少し出る） |
+| `make readme-images` | README の見本の画像（`docs/images/`）を作り直す（棚の見た目を変えたとき。作っている間、画面に棚やウインドウが少し出る） |
 
 `Pinshelf.xcodeproj` は `project.yml` から作るため、リポジトリには入れていません。Xcode で開いて ⌘R で動かすこともできます（`make generate` のあと `open Pinshelf.xcodeproj`）。
 
@@ -184,14 +184,14 @@ macOS は、アプリが同じものかを「アプリの ID ＋ 署名の証明
 ## 必要な許可とプライバシー
 
 - アクセシビリティ・入力監視・画面収録などの許可は求めません。ほかのアプリで始まったドラッグは、マウスのボタンの押し・離しと、ドラッグ用のクリップボードの変化で見つけます。キーボードの入力は監視しません
-- ネットワークに接続するのは、新しい版の確認と、その更新のダウンロードのとき、それと「不具合の報告・改善の依頼…」で送ったときだけです。接続先は GitHub（版の一覧 `https://nexy-apps.github.io/pinshelf/appcast.xml` と、Releases の更新ファイル）で、棚の中身・使い方・Mac の情報は送りません（GitHub には、接続元の IP アドレスと、アプリの名前と版が伝わります）。自動の確認は、設定の「一般」→「新しい版を自動で確かめる」で止められます
-- 「不具合の報告・改善の依頼…」で送ると、書いた内容と、フォームの「一緒に送る情報」（押すと開いて、送る前に中身を確かめられます）に並べた情報（Pinshelf の版・macOS の版・Mac の種類・棚の出し方のスイッチ 2 つと初期値から変えた設定・画面の数・視差効果を減らすの設定・棚と中身の数。不具合・改善の依頼のどちらでも同じ）を、中継（`https://feedback.nexy-apps.workers.dev`）を通して [Issues](https://github.com/nexy-apps/pinshelf/issues) に送ります。**Issues は公開されます。** 添付した画像は公開されず、作者だけが見られる場所に置きます。ファイルの名前・棚の名前・メールアドレスは送りません。回数の上限を数えるために、送るたびに同じ、でたらめな ID（このアプリの中で作ったもの）も送ります
+- ネットワークに接続するのは、新しいバージョンの確認とダウンロードのとき、それと「不具合の報告・改善の依頼…」で送ったときだけです。接続先は GitHub（版の一覧 `https://nexy-apps.github.io/pinshelf/appcast.xml` と、Releases の更新ファイル）で、棚の中身・使い方・Mac の情報は送りません（GitHub には、接続元の IP アドレスと、アプリの名前とバージョンが伝わります）。自動の確認は、設定の「一般」→「アップデートを自動で確認」で止められます
+- 「不具合の報告・改善の依頼…」で送ると、書いた内容と、フォームの「一緒に送る情報」（押すと開いて、送る前に中身を確かめられます）に並べた情報（Pinshelf のバージョン・macOS のバージョン・Mac の種類・棚の出し方のスイッチ 2 つと初期値から変えた設定・画面の数・「視差効果を減らす」の設定・棚と中身の数。不具合・改善の依頼のどちらでも同じ）を、中継（`https://feedback.nexy-apps.workers.dev`）を通して [Issues](https://github.com/nexy-apps/pinshelf/issues) に送ります。**Issues は公開されます。** 添付した画像は公開されず、作者だけが見られる場所に置きます。ファイルの名前・棚の名前・メールアドレスは送りません。回数の上限を数えるために、送るたびに同じ、ランダムな ID（このアプリの中で作ったもの）も送ります
 - 更新ファイルは、作者の鍵（EdDSA）の署名を確かめてから入れます。合わないものは入れません
 - 棚はファイルをコピーせず、場所（security-scoped bookmark）を覚えるだけです。元のファイルが動くのは、棚からドラッグで取り出したとき（Finder と同じく、同じディスクなら移動）だけです
 - 棚の中身（ファイルの場所・テキスト・リンク）・位置・名前・色・最近閉じた棚は、`~/Library/Containers/app.nexy.Pinshelf/Data/Library/Application Support/Pinshelf/shelves.json` に保存します（自分でビルドした Pinshelf Dev は `app.nexy.Pinshelf.dev` の中）
-- クリップボードから入れた画像は、PNG にして同じフォルダの `Clipboard` に置きます。どの棚にも（最近閉じた棚・⌘Z で戻せる分にも）使わなくなった画像は、すぐに完全に削除します（入れたばかりの画像は、棚に置くまでの 1 分だけ残します）
+- クリップボードから入れた画像は、PNG にして同じフォルダの `Clipboard` に置きます。どの棚でも（最近閉じた棚・⌘Z で戻せる分でも）使われなくなった画像は、すぐに完全に削除します（入れたばかりの画像は、棚に置くまでの 1 分だけ残します）
 - 使い続けても容量が増え続けないよう、Pinshelf が自分で作るファイルは、どれも決まった基準で消します。最近閉じた棚は 10 個まで、Quick Look でテキストを見るための一時ファイルは使わなくなったときと起動・終了のとき、読めなかった保存ファイルの控えは 3 つまでです。棚に置いた元のファイルは、Pinshelf が消すことはありません
-- クリップボードの中身を読むのは、「クリップボードから棚へ」を使ったときと、棚で ⌘V・「貼り付ける」を選んだときだけです（メニューを開いたときは、中身があるかだけを確かめます）
+- クリップボードの中身を読むのは、「クリップボードから棚へ」を使ったときと、棚で ⌘V・「貼り付ける（⌘V）」を選んだときだけです（メニューを開いたときは、中身があるかだけを確かめます）
 - App Sandbox を有効にしています。Pinshelf が開けるのは、棚に入れたファイル（ドラッグ・コピーで渡したもの）と、上の保存場所だけです
 - 「ログイン時に起動」は、設定でオンにしたときだけ登録します
 
