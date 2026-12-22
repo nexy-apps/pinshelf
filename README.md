@@ -19,7 +19,7 @@
 </p>
 
 > [!NOTE]
-> **いまは β 版です。** 思わぬ不具合があるかもしれません。見つけたら、メニューバーのアイコン →「不具合の報告・改善の依頼…」から教えてください（GitHub のアカウントは要りません）。操作や設定の保存形式は、正式版までに変わることがあります。
+> **いまは β版です。** 思わぬ不具合があるかもしれません。見つけたら、メニューバーのアイコン →「不具合の報告・改善の依頼…」から教えてください（GitHub のアカウントは要りません）。操作や設定の保存形式は、正式版までに変わることがあります。
 
 > **English:** Pinshelf is a macOS menu bar app that gives you a temporary "shelf" for the files you are dragging. Start a drag and a shelf slides out from the edge of the screen, or shake the pointer to open one right where you are. Drop files, text, or links on it, then drag them out wherever you need them.
 >
@@ -103,7 +103,7 @@
 
 入れたあとは、アプリの中から新しいバージョンにアップデートできます（メニューバーのアイコン →「アップデートを確認…」。自動でも確認します）。アップデートのときは、「このまま開く」は要りません。
 
-2026-11 に、アプリの ID と署名を変えて、バージョン 0.1.0 から出し直しました。それより前の β 版（ID `app.pinshelf.Pinshelf`）からは更新できないので、使っていた場合は、ここから入れ直してください（それ以前の棚と設定は引き継がれません）。
+2026-11 に、アプリの ID と署名を変えて、バージョン 0.1.0 から出し直しました。それより前の β版（ID `app.pinshelf.Pinshelf`）からは更新できないので、使っていた場合は、ここから入れ直してください（それ以前の棚と設定は引き継がれません）。
 
 ## ソースからビルド
 
@@ -165,7 +165,7 @@ make uninstall
 | `make install` | 配る版と同じ設定でビルドし、`make run` と同じ `/Applications/Pinshelf Dev.app` に入れる（起動はしない。配る版に近い形で動きを確かめるときに。配る版の Pinshelf とは別のアプリとして並ぶ） |
 | `make uninstall` | `/Applications/Pinshelf Dev.app` を削除する（`make run`・`make install` のどちらで入れたものも。設定と棚の中身は残る） |
 | `make dist` | Releases に置く DMG と zip（`dist/Pinshelf-<バージョン>.dmg`・`.zip`・`.sha256`）を作る（作者だけ。金庫を開けて、配る版用の証明書で署名する。パスワードを聞かれる） |
-| `make publish` | DMG と zip を作り、GitHub に Release（タグ `v<バージョン>`）を作ってアップロードする（作者だけ）。β 版は `make publish BETA=1`（タグ `v<バージョン>-beta.1`・プレリリース）。zip に金庫の中の鍵で署名し、版の一覧（`appcast.xml`）を作って、置き場所（[nexy-apps.github.io](https://github.com/nexy-apps/nexy-apps.github.io)）に送るまで行う（コミット済みで、GitHub の main と同じ状態からだけ動く） |
+| `make publish` | DMG と zip を作り、GitHub に Release（タグ `v<バージョン>`）を作ってアップロードする（作者だけ）。β版は `make publish BETA=1`（タグ `v<バージョン>-beta.1`・プレリリース）。zip に金庫の中の鍵で署名し、版の一覧（`appcast.xml`）を作って、置き場所（[nexy-apps.github.io](https://github.com/nexy-apps/nexy-apps.github.io)）に送るまで行う（コミット済みで、GitHub の main と同じ状態からだけ動く） |
 | `make update-test` | 更新を、手元で通しで試す（別の ID の試験用アプリを 2 つの版で作り、手元のサーバーから配る。[docs/TESTING.md](docs/TESTING.md)） |
 | `make update-test-log` | 更新の試験の間の macOS の記録を、`build/update-test/system.log` に書き出す（うまくいかないときの手がかり） |
 | `make stop` | 動いている Pinshelf Dev を終了する（何を止めたかを出す。棚を保存してから終わるのを待ち、8 秒たっても終わらなければ強制終了する。配る版の Pinshelf は止めない） |

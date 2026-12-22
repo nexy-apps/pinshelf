@@ -80,7 +80,7 @@ PinshelfCore/       画面に依存しないロジック（Swift パッケージ
 ├── AppUpdates                 更新の状態（使えるか・自動で確認するか・知らせる新しい版）。更新そのものは AppUpdateService（アプリでは SparkleUpdater）が受け持つ
 ├── AppLanguage                画面の言語の設定（自動・日本語・English。アプリの設定の AppleLanguages に書く）と、画面に出す言語の決め方
 ├── FeedbackContext            不具合の報告・改善の依頼に自動で付ける情報（設定と使っている様子）
-└── AppVersion                 版の見分け方（1.0.0 より前は β 版。「（β 版）」の言葉はアプリの側で付ける）
+└── AppVersion                 版の見分け方（1.0.0 より前は β版。「（β版）」の言葉はアプリの側で付ける）
 
 scripts/
 ├── make-app-icon.swift      アプリのアイコンと 1 色の印をコードで描いて、Assets.xcassets に書き出す（make icon）
@@ -95,7 +95,7 @@ scripts/
 ├── update-test.sh           更新を手元で通しで試す準備をする（make update-test。update-test-key.swift は、その試験用の鍵を作る）
 ├── update-test-log.sh       更新の試験の間の macOS の記録を書き出す（make update-test-log）
 ├── readme-images/           README の見本の画像を作る（make readme-images。棚・帯はアプリと同じ部品で実際に出して写し、架空のデスクトップに並べる）
-└── release-*.md             リリースの説明（β 版の注意・この版の変更・ダウンロードと開き方。make publish がつなげる）
+└── release-*.md             リリースの説明（β版の注意・この版の変更・ダウンロードと開き方。make publish がつなげる）
 
 Vendor/Sparkle/     更新の仕組み（Sparkle）の配布物。make が取り寄せるので、リポジトリには入れない
 project.yml         XcodeGen の設定（Pinshelf.xcodeproj はここから作るので、リポジトリには入れない）
@@ -223,7 +223,7 @@ Developer ID に登録しない前提で、[Sparkle](https://sparkle-project.org
 - **印を消すとき**: 印は「まだ入れていない新しい版がある」の意味で、入れるか飛ばすまで出しておく。Sparkle の説明書は「画面を見てもらったら印を消す」作り（`standardUserDriverDidReceiveUserAttention`）を勧めるが、それだと更新の画面を開いて「あとで通知」で閉じただけで消え、次に自動で確かめるまで戻らないので使わない。見つけた版とビルド番号を `UserDefaults` に保存し（`AppUpdates`）、起動したときに今の版より新しければ印を戻す（終了しても消えないように）。消すのは、利用者が「このバージョンはスキップ」を選んだとき（`updater(_:userDidMake:forUpdate:state:)` の `.skip`）・確かめ直して新しい版がなかったとき（`updaterDidNotFindUpdate`。通信の失敗では呼ばれない）・入れて今の版が同じか新しくなったとき
 - **確認中の小窓の長さ**: 問い合わせはすぐ終わり、「アップデートを確認しています…」の小窓が一瞬で閉じてちらついて見えるので、Sparkle の標準の画面（`SPUStandardUserDriver`）を `PacedUserDriver` で包み、小窓を少なくとも 0.5 秒は出してから結果の画面に渡す（そのため `SPUStandardUpdaterController` ではなく、`SPUUpdater` を自分で作る）
 - **画面の側との分け方**: Sparkle を読み込むのは `SparkleUpdater` だけ。メニューと設定は、`PinshelfCore` の `AppUpdates`（状態）を通して使う。Sparkle なしでアプリのコードをビルドする `make readme-images` と、テストのため
-- **版の一覧**: `appcast.xml` は、組織 nexy-apps の GitHub Pages のリポジトリ（[nexy-apps.github.io](https://github.com/nexy-apps/nexy-apps.github.io)）の `pinshelf/appcast.xml` に置き、アプリは `https://nexy-apps.github.io/pinshelf/appcast.xml` から読む（`SUFeedURL`。配ったあとは変えない。のちに独自のドメインを付けても、GitHub Pages が同じ道筋のまま転送し、Sparkle は転送をたどる）。アプリのリポジトリには置かない。β 版は GitHub の「最新の版」に出ないので、Releases の latest は使えない。載せるのは、いちばん新しい版だけ。この版の変更（`scripts/release-changes.md`）を、Markdown のまま埋め込む
+- **版の一覧**: `appcast.xml` は、組織 nexy-apps の GitHub Pages のリポジトリ（[nexy-apps.github.io](https://github.com/nexy-apps/nexy-apps.github.io)）の `pinshelf/appcast.xml` に置き、アプリは `https://nexy-apps.github.io/pinshelf/appcast.xml` から読む（`SUFeedURL`。配ったあとは変えない。のちに独自のドメインを付けても、GitHub Pages が同じ道筋のまま転送し、Sparkle は転送をたどる）。アプリのリポジトリには置かない。β版は GitHub の「最新の版」に出ないので、Releases の latest は使えない。載せるのは、いちばん新しい版だけ。この版の変更（`scripts/release-changes.md`）を、Markdown のまま埋め込む
 - **版の比べ方**: Sparkle は `CFBundleVersion`（ビルド番号）で新旧を比べる。出すたびに必ず上げる
 - **配る版の署名**: 配る版は、どの版も同じ証明書（`nexy Release Signing`）で署名する。macOS 14 以降は、サンドボックスの保存場所もアプリの署名にひも付き、署名の違う版が開くと macOS が利用者に確認するため、証明書を替えると、更新のあとに確認が出たり、引き継げなかったりする。証明書は 9999 年まで使えるように作ってあり、替えない（替えるときは、ID を変えて出し直すのと同じ扱い）。0.3.2 までは ID `app.pinshelf.Pinshelf`・アドホック署名で配っていたが、2026-11 に ID と署名を改め、0.1.0 から出し直した（前の版からは更新しない）
 - **記録**: 起動のたびに、版・「ログイン時に起動」の状態（`AppDelegate`）と、棚のファイルをどう戻せたか（ブックマークで・パスで・見つからず。`ShelfPersistence`）を、macOS の記録に 1 行ずつ残す。入れ替えのあとに引き継がれたかを、あとから確かめられる
@@ -234,9 +234,9 @@ Developer ID に登録しない前提で、[Sparkle](https://sparkle-project.org
 Pinshot と同じ決まりにしている。
 
 - 版は `project.yml` の `CFBundleShortVersionString` と、ビルド番号 `CFBundleVersion` で決める。`make dist`・`make publish` も、ここから版を読む
-- 1.0.0 より前は β 版。設定画面の版にも「（β 版）」（英語の画面では「(beta)」）と出る。正式版は 1.0.0 にする
+- 1.0.0 より前は β版。設定画面の版にも「（β版）」（英語の画面では「(beta)」）と出る。正式版は 1.0.0 にする
 - 出すたびに、版とビルド番号を上げ、`scripts/release-changes.md`（この版の変更）を書き直す（書き方は Pin シリーズで共通。ファイルの頭の覚え書きと、共通のノート「Pinシリーズの決まり」の 7 の節の「リリースの説明の書き方」）
-- `make publish BETA=1` で β 版としてプレリリースにする（タグは `v<版>-beta.1`。説明の先頭に `scripts/release-notes-beta.md` の注意が付く）。正式版は `BETA` を付けずに `make publish`
+- `make publish BETA=1` で β版としてプレリリースにする（タグは `v<版>-beta.1`。説明の先頭に `scripts/release-notes-beta.md` の注意が付く）。正式版は `BETA` を付けずに `make publish`
 - リリースの説明は「この版の変更」＋「ダウンロードと開き方」（`scripts/release-notes.md`）をつなげたもの。`make publish` は GitHub CLI（`gh`）で Release を作る
 - `make publish` は、先にコミット済みで GitHub の main と同じか・タグがまだないかを確かめ（`scripts/publish-check.sh git`）、この版の変更に、版の合う見出し・日本語の変更点・英語の説明がそろっているかを確かめて（`publish-check.sh notes`）、金庫を開けてから、金庫の更新の鍵が `project.yml` の公開鍵と合うかを確かめる（`publish-check.sh key`）。そろっていなければ何も作らずに止まる。そのあと、DMG と zip を作り、`build/appcast-site`（金庫を開ける前に取り寄せておいた版の一覧の置き場所）の `pinshelf/appcast.xml` を作り直し、Release を作ってから、版の一覧をコミットしてプッシュする。置き場所は Pin シリーズの 3 つで共有するので、プッシュは `scripts/push-appcast.sh` が、送る直前に置き場所の最新を取り直し（main のブランチごと合わせる）、その上に `pinshelf/appcast.xml` だけを置き直してから行い、断られたら 3 回までやり直す（取り寄せてからビルドと署名の数分の間に、ほかのアプリが先に送ると、そのままでは断られて「Release は出たのに版の一覧が古い」になるため。2026-11 に Pinshot で 2 回起きた）。止まったときは、出てくるコマンドをもう一度流せば送り直せる。版の一覧に署名するとき、Mac が画面で金庫のパスワードをもう一度聞く（金庫は開いているが、更新の鍵を確認なしに使ってよい道具に `generate_appcast` が入っていないため。「許可」で進める）。Release は `gh` に `--repo nexy-apps/pinshelf` を渡して作る（手元には写しの `yzanbo` など、送り先がほかにもあるため）
 - 更新ファイルの署名の鍵（EdDSA）は Pin シリーズで共通の 1 本で、作者が `scripts/create-nexy-keys.sh` で一度だけ作った（金庫の中）。失くすと更新を届けられなくなるので、控えを Mac の外に保管してある（決まりは共通のノート「Pinシリーズの決まり」）
@@ -261,7 +261,7 @@ Pinshot と同じ決まりにしている。
 - 設定の「一般」→「言語」で、自動・日本語・English を選べる（`AppLanguage`）。選んだ言語は、アプリの設定の `AppleLanguages` に書く（自動なら消す）。macOS のシステム設定でアプリごとに選んだ言語と同じ置き場所なので、どちらで変えても食い違わない。macOS は起動したときに言語を決めるので、選んだ言語がいまの言語と違えば「開き直す」ボタンを出す。この案内とボタンは、選んだ言語（開き直したあとの言語）で出す（いまの言語が読めない人でも分かるように。`InterfaceLanguage.localized(_:in:)` で言語を指定して翻訳表から引く）。開き直すときは、新しい Pinshelf を開いてからいまの Pinshelf を終了し（終了するときに棚を保存する）、新しい Pinshelf は前の Pinshelf が終わるのを待ってから動き始める（`AppRelaunch`。保存し終える前の棚を読まないように。待っている間に終わるときは保存しない）
 - SwiftUI に文字をそのまま書いたところは自動で訳の対象になる。文字を受け取る自前の部品は、引数を `LocalizedStringResource` にする（設定の部品 `SettingTitle`・`SettingsNote`・`OptionPicker`・`KeyHintRow`・`InlineEditField`、選択肢の名前と説明 `SettingsLabels`・`ShelfColor+UI`・`ShelfExpiryOption.title`、メニューの項目 `StatusItemController.item(_:)`・`MainMenu` の `addItem(_:)`、設定のタブ `makeTab`）。呼ぶ側で `String(localized:)` を包むと、包み忘れても気づけない（訳す対象として書き出されないので `make l10n-check` にも出ない）ため。棚の名前など訳さない文字は `item(verbatim:)` や `Text(verbatim:)` のように分ける。`String` の性質（ポップアップの説明・副題など）に入れるところと、`String` を返すところだけ `String(localized:)` で書く
 - 「3 個」などの件数は、翻訳表の複数形の書き分けで英語の 1 item / 2 items を分ける。語順が変わる文は、つなぎ合わせずに文ごと訳す（「%@ ほか %lld 個」→「%@ and %lld more」）
-- 画面に依存しない中心のロジック（PinshelfCore）には、画面の言葉を置かない。版の「（β 版）」はアプリの側で付け、クリップボードの画像のファイル名の頭の言葉（「クリップボード」「Clipboard」）はアプリの側で訳して渡す
+- 画面に依存しない中心のロジック（PinshelfCore）には、画面の言葉を置かない。版の「（β版）」はアプリの側で付け、クリップボードの画像のファイル名の頭の言葉（「クリップボード」「Clipboard」）はアプリの側で訳して渡す
 - 名前のない棚をお気に入りにしたときの仮の名前は、言語によらない「#1」「#2」…にする（数字だけだと、見出しで名前の横に並ぶ件数と見分けにくいため）。前の版で付いた「棚 1」はそのまま残し、番号を数えるときはどちらも使っている番号として見る
 - 不具合・改善の依頼の報告に付ける設定の一覧は、画面の言語によらず日本語のまま送る（作者が読むため）。選択肢の名前は、訳す前の日本語（`SettingsOption` の `reportName`。`LocalizedStringResource` の `key`）を使う。記録（Logger）も日本語のまま
 - Xcode の画面でビルドすると、翻訳表に新しい言葉が自動で足されるが、`make build`（xcodebuild）では足されない。言葉を足したり変えたりしたら `make l10n-check` を流し、出てきた言葉を英語の訳と一緒に翻訳表に書き足す

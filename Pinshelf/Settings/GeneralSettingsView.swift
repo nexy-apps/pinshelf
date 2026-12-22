@@ -144,9 +144,9 @@ struct GeneralSettingsView: View {
         return "最後に確認した日時：\(date.formatted(date: .abbreviated, time: .shortened))"
     }
 
-    /// 版（1.0.0 より前は「（β 版）」を付ける。書き方は Pinshot と同じ「β 版」）
+    /// 版（1.0.0 より前は「（β版）」を付ける。書き方は Pinshot と同じ「β版」）
     private static var version: String {
         let version = Bundle.main.shortVersion ?? "—"
-        return AppVersion.isBeta(version) ? String(localized: "\(version)（β 版）") : version
+        return AppVersion.isBeta(version) ? String(localized: "\(version)（β版）") : version
     }
 }

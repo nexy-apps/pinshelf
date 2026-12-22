@@ -3,7 +3,7 @@ import Testing
 
 @Suite("アプリの版")
 struct AppVersionTests {
-    @Test("1.0.0 より前は β 版")
+    @Test("1.0.0 より前は β版")
     func beta() {
         #expect(AppVersion.isBeta("0.1.0"))
         #expect(AppVersion.isBeta("0.10.3"))
@@ -15,7 +15,7 @@ struct AppVersionTests {
         #expect(!AppVersion.isBeta("2.3"))
     }
 
-    @Test("読めない版は、β 版として扱わない")
+    @Test("読めない版は、β版として扱わない")
     func unreadable() {
         #expect(!AppVersion.isBeta("—"))
     }
