@@ -112,7 +112,8 @@ struct ShelfHeader: View {
         }
         .buttonStyle(.plain)
         .clickablePointer()
-        .help(state.isFavorite ? "隠す（メニューバーの「お気に入りの棚」から出し直せます）" : "閉じる（メニューバーの「最近閉じた棚」から開き直せます）")
+        .help(state.isFavorite ? "隠す（メニューバーの「お気に入りの棚」からまた出せます）" : "閉じる（メニューバーの「最近閉じた棚」から開き直せます）")
+        .accessibilityLabel(state.isFavorite ? "隠す" : "閉じる")
     }
 
     /// 画面の端にしまう・浮かせる
@@ -123,7 +124,8 @@ struct ShelfHeader: View {
         }
         .buttonStyle(.borderless)
         .clickablePointer()
-        .help(state.isDocked ? "浮かせる（見出しをつかんで真ん中へ運ぶ・ダブルクリックでも）" : "画面の端にしまう（画面の端まで運ぶ・見出しのダブルクリックでも）")
+        .help(state.isDocked ? "浮かせる（見出しを内側へドラッグ、またはダブルクリックでも可）" : "画面の端にしまう（画面の端へドラッグ、または見出しをダブルクリックでも可）")
+        .accessibilityLabel(state.isDocked ? "浮かせる" : "画面の端にしまう")
     }
 
     /// お気に入りの ★。いつも出して、お気に入りかどうかがすぐ分かるようにする。押すと、お気に入りにする・外す
@@ -137,8 +139,8 @@ struct ShelfHeader: View {
         .buttonStyle(.borderless)
         .clickablePointer()
         .help(state.isFavorite
-            ? "お気に入り（閉じても中身ごと残ります）。押すと、お気に入りから外します"
-            : "お気に入りにする（閉じても中身ごと残り、メニューバーから出し直せます）")
+            ? "お気に入り（閉じても中身ごと残ります。クリックするとお気に入りから外れます）"
+            : "お気に入りにする（閉じても中身ごと残り、メニューバーからまた出せます）")
         .accessibilityLabel(state.isFavorite ? "お気に入りから外す" : "お気に入りにする")
     }
 
@@ -154,6 +156,7 @@ struct ShelfHeader: View {
         .fixedSize()
         .clickablePointer()
         .help("棚のメニュー（名前・色・お気に入り・メモ・自動で片付ける・大きさ）")
+        .accessibilityLabel("棚のメニュー")
     }
 
     /// 画面の端で開いたままにするピン
@@ -166,8 +169,10 @@ struct ShelfHeader: View {
         .buttonStyle(.borderless)
         .clickablePointer()
         .help(state.keepsOpen
-            ? "開いたままにしています（押すと、ポインタが離れたら帯にたたむようになります）"
-            : "開いたままにする（いまは、ポインタが離れると帯にたたみます）")
+            ? "開いたままにしています（クリックすると、ポインタが離れたときに帯にたたまれます）"
+            : "開いたままにする（いまは、ポインタが離れると帯にたたまれます）")
+        .accessibilityLabel("画面の端で開いたままにする")
+        .accessibilityValue(state.keepsOpen ? "オン" : "オフ")
     }
 
     /// 帯にたたむ（しまっている画面の端の向きの矢印）
@@ -179,6 +184,7 @@ struct ShelfHeader: View {
         .buttonStyle(.borderless)
         .clickablePointer()
         .help("帯にたたむ")
+        .accessibilityLabel("帯にたたむ")
     }
 
     // MARK: - 名前
@@ -249,5 +255,6 @@ struct UndoButton: View {
         .buttonStyle(.borderless)
         .clickablePointer()
         .help("外したものを戻す（⌘Z）")
+        .accessibilityLabel("外したものを戻す")
     }
 }

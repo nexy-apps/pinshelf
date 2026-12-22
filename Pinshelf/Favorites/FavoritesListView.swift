@@ -14,7 +14,7 @@ struct FavoritesListView: View {
                 ContentUnavailableView {
                     Label("お気に入りの棚はありません", systemImage: "star")
                 } description: {
-                    Text("棚の見出しの ☆、または … メニューの「お気に入り（閉じても残す）」で足せます。お気に入りの棚は、閉じても中身ごと残ります。")
+                    Text("棚の見出しの ☆ をクリックするか、… メニューの「お気に入り（閉じても残す）」をオンにすると追加できます。お気に入りの棚は、閉じても中身ごと残ります。")
                 }
             } else {
                 VStack(spacing: 0) {
@@ -71,7 +71,7 @@ private struct FavoriteShelfRow: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                Text(entry.isVisible ? "\(entry.count) 個・出している" : "\(entry.count) 個・閉じている")
+                Text(entry.isVisible ? "\(entry.count) 個・表示中" : "\(entry.count) 個・隠している")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -80,6 +80,6 @@ private struct FavoriteShelfRow: View {
                 .controlSize(.small)
         }
         .padding(.vertical, 2)
-        .help(entry.isVisible ? "出している棚を前に出します" : "閉じている棚を出します")
+        .help(entry.isVisible ? "表示中の棚を前に出します" : "隠している棚を出します")
     }
 }

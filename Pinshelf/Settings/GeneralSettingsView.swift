@@ -17,7 +17,7 @@ struct GeneralSettingsView: View {
             Section("言語") {
                 OptionPicker(
                     "言語",
-                    info: "Pinshelf の画面の言語です。「自動」なら、Mac の言語（システム設定の「一般」→「言語と地域」のいちばん上の言語）が日本語のときは日本語、それ以外のときは English で出ます。",
+                    info: "Pinshelf の表示言語です。「自動」にすると、Mac の優先言語（システム設定の「一般」→「言語と地域」のいちばん上の言語）が日本語のときは日本語、それ以外のときは English で表示されます。",
                     selection: $language
                 )
                 // 画面の言語は起動したときに決めるので、開き直すまでは変わらない。
@@ -26,7 +26,7 @@ struct GeneralSettingsView: View {
                 if next != InterfaceLanguage.current {
                     HStack(alignment: .firstTextBaseline) {
                         Label(
-                            InterfaceLanguage.localized("Pinshelf を開き直すと、選んだ言語になります。", in: next),
+                            InterfaceLanguage.localized("Pinshelf を開き直すと、選んだ言語に切り替わります。", in: next),
                             systemImage: "arrow.clockwise.circle.fill"
                         )
                         .font(.callout)
@@ -34,6 +34,7 @@ struct GeneralSettingsView: View {
                         Button(InterfaceLanguage.localized("開き直す", in: next)) {
                             AppRelaunch.relaunch()
                         }
+                        .fixedSize()
                     }
                 }
             }
@@ -49,19 +50,20 @@ struct GeneralSettingsView: View {
                 )) {
                     SettingTitle(
                         "ログイン時に起動",
-                        info: "Mac にログインしたときに、Pinshelf をメニューバーに出します。システム設定の「一般」→「ログイン項目」でも切り替えられます。"
+                        info: "Mac にログインしたときに、Pinshelf を自動で起動してメニューバーに表示します。システム設定の「一般」→「ログイン項目と機能拡張」でも切り替えられます。"
                     )
                 }
 
                 if launchAtLogin.needsApproval {
                     HStack(alignment: .firstTextBaseline) {
-                        Label("システム設定の「ログイン項目」で許可すると、ログイン時に起動します。", systemImage: "exclamationmark.triangle.fill")
+                        Label("システム設定の「ログイン項目と機能拡張」で許可すると、ログイン時に起動します。", systemImage: "exclamationmark.triangle.fill")
                             .symbolRenderingMode(.multicolor)
                             .font(.callout)
                         Spacer()
                         Button("ログイン項目を開く") {
                             launchAtLogin.openSystemSettings()
                         }
+                        .fixedSize()
                     }
                 }
 
@@ -75,13 +77,13 @@ struct GeneralSettingsView: View {
             Section("メニューバーとクリップボード") {
                 OptionPicker(
                     "入れる棚",
-                    info: "メニューバーの Pinshelf のアイコンに落としたときと、「クリップボードから棚へ」で入れるときに、どの棚に入れるかです。アイコンへは、ファイル・テキスト・リンクを落とせます（棚から運んできたものは移動、⌥ を押すとコピー）。",
+                    info: "メニューバーの Pinshelf アイコンにドロップしたときや、「クリップボードから棚へ」を使ったときの入れ先を選びます。アイコンにはファイル・テキスト・リンクをドロップできます（棚からドラッグしたものは移動、⌥ を押しながらならコピー）。",
                     selection: $inboxDestination
                 )
                 SettingsNote(inboxDestination.explanation)
                 OptionPicker(
                     "クリップボードから棚へ",
-                    info: "どのアプリを使っていても、このショートカットでコピー中のものを棚に入れます。メニューバーのメニューからも選べます。棚の上では ⌘V で、その棚に貼り付けられます。",
+                    info: "どのアプリを使っていても、このショートカットでコピーしたものを棚に入れられます。メニューバーからも選べます。棚の上では ⌘V でその棚に貼り付けられます。",
                     selection: $clipboardShortcut
                 )
                 SettingsNote(clipboardShortcut.explanation)
@@ -95,8 +97,8 @@ struct GeneralSettingsView: View {
                         set: { updates.setChecksAutomatically($0) }
                     )) {
                         SettingTitle(
-                            "アップデートを自動で確かめる",
-                            info: "1 時間に 1 回、GitHub に新しいバージョンがないかを確かめます。見つかると、メニューバーのアイコンの右下に下向きの矢印の印が付き、メニューのいちばん上からアップデートできます（画面には割り込みません）。オフにしても、メニューの「アップデートを確認…」でいつでも確かめられます。"
+                            "アップデートを自動で確認",
+                            info: "1 時間に 1 回、GitHub に新しいバージョンがないか確認します。見つかるとメニューバーアイコンの右下に下向き矢印の印が付き、メニューのいちばん上からアップデートできます（画面には割り込みません）。オフにしても、メニューの「アップデートを確認…」からいつでも確認できます。"
                         )
                     }
                 }
@@ -115,7 +117,7 @@ struct GeneralSettingsView: View {
                 if updates.isAvailable {
                     SettingsNote(Self.lastCheckNote(updates.lastCheckDate))
                 } else {
-                    SettingsNote("このビルドには、アップデートを確かめる鍵が入っていないので、アップデートの確認は使えません。")
+                    SettingsNote("このビルドにはアップデートを検証する鍵が含まれていないため、アップデートの確認は使えません。")
                 }
             }
         }
@@ -138,8 +140,8 @@ struct GeneralSettingsView: View {
 
     /// 最後に確かめた日時の説明
     private static func lastCheckNote(_ date: Date?) -> LocalizedStringResource {
-        guard let date else { return "まだ確かめていません。" }
-        return "最後に確かめた日時：\(date.formatted(date: .abbreviated, time: .shortened))"
+        guard let date else { return "まだ確認していません。" }
+        return "最後に確認した日時：\(date.formatted(date: .abbreviated, time: .shortened))"
     }
 
     /// 版（1.0.0 より前は「（β 版）」を付ける。書き方は Pinshot と同じ「β 版」）

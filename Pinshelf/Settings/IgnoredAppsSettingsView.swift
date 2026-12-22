@@ -26,6 +26,7 @@ struct IgnoredAppsSettingsView: View {
                         }
                         .buttonStyle(.borderless)
                         .help("一覧から外す")
+                        .accessibilityLabel("一覧から外す")
                     }
                 }
                 HStack {
@@ -34,11 +35,11 @@ struct IgnoredAppsSettingsView: View {
                 }
             } header: {
                 SettingTitle(
-                    "自動では出さないアプリ",
-                    info: "デザインツールなど、ドラッグをよく使うアプリに向いています。判断に使うのは、ドラッグを始めたときに前面にあるアプリです。"
+                    "自動で棚を出さないアプリ",
+                    info: "デザインツールなど、ドラッグ操作をよく使うアプリに向いています。ドラッグを始めたときに前面にあるアプリで判定します。"
                 )
             } footer: {
-                SettingsNote("これらのアプリでドラッグを始めたときは、画面の端の棚も、振って出す棚も、自動では出しません。キーで出す・メニューバーから開くのは、いつでも使えます。")
+                SettingsNote("これらのアプリでドラッグを始めたときは、画面の端の棚も振って出す棚も自動では出ません。キーやメニューバーからの操作では、いつでも棚を出せます。")
             }
         }
     }
@@ -105,7 +106,7 @@ struct IgnoredAppsSettingsView: View {
         panel.canChooseDirectories = false
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         panel.prompt = String(localized: "追加")
-        panel.message = String(localized: "棚を自動では出さないアプリを選んでください")
+        panel.message = String(localized: "ドラッグしても棚を自動で出さないアプリを選んでください")
         guard panel.runModal() == .OK else { return }
         add(panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier })
     }

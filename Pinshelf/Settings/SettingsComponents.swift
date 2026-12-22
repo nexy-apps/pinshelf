@@ -69,6 +69,7 @@ private struct InfoButton: View {
         }
         .buttonStyle(.borderless)
         .help("説明を見る")
+        .accessibilityLabel("説明を見る")
         .popover(isPresented: $isShown, arrowEdge: .bottom) {
             Text(text)
                 .font(.callout)

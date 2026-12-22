@@ -58,6 +58,7 @@ struct ShelfUnitTile: View {
                 .buttonStyle(.plain)
                 .clickablePointer()
                 .help(isStack ? "スタックごと棚から外す" : "棚から外す")
+                .accessibilityLabel(isStack ? "スタックごと棚から外す" : "棚から外す")
             }
         }
         .overlay(alignment: .topLeading) {
@@ -71,6 +72,7 @@ struct ShelfUnitTile: View {
                 .buttonStyle(.plain)
                 .clickablePointer()
                 .help("スタックを分ける")
+                .accessibilityLabel("スタックを分ける")
             }
         }
         .onHover { isHovering = $0 }

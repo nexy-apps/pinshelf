@@ -49,8 +49,8 @@ enum FeedbackReporter {
 
         return [
             // 出し方（2 つのスイッチは、いつも送る）
-            fromTrigger("出し方：ドラッグを始めたら、画面の端に棚を出す", always: true) { onOff($0.triggerMode.usesEdge) },
-            fromTrigger("出し方：ドラッグ中にマウスを振ったら、棚を出す", always: true) { onOff($0.triggerMode.usesShake) },
+            fromTrigger("出し方：ドラッグを始めたら画面の端に棚を出す", always: true) { onOff($0.triggerMode.usesEdge) },
+            fromTrigger("出し方：ドラッグ中にマウスを振ったら棚を出す", always: true) { onOff($0.triggerMode.usesShake) },
             fromTrigger("出し方：出す端") { $0.edgePreference.reportName },
             fromTrigger("出し方：出すとき") { $0.edgeRevealTiming.reportName },
             fromTrigger("出し方：出す高さ") { $0.edgeVerticalPosition.reportName },
@@ -61,17 +61,17 @@ enum FeedbackReporter {
             fromBehavior("一般：入れる棚") { $0.inboxDestination.reportName },
             fromBehavior("一般：クリップボードから棚へ") { $0.clipboardShortcut.reportName },
             // 棚
-            fromBehavior("棚：縁をつかんで変えた大きさを、標準にする") { onOff($0.remembersResizedSize) },
-            fromBehavior("棚：画面の端まで運んだら、自動でしまう") { onOff($0.docksWhenDraggedToEdge) },
+            fromBehavior("棚：縁をドラッグして変えた大きさを標準にする") { onOff($0.remembersResizedSize) },
+            fromBehavior("棚：画面の端までドラッグしたら自動でしまう") { onOff($0.docksWhenDraggedToEdge) },
             // 画面では「開いたままにする」と、保存している値（たたむ）の逆で出している
-            fromBehavior("棚：新しい棚は、画面の端で開いたままにする") { onOff(!$0.foldsNewShelves) },
-            fromBehavior("棚：画面の端の棚が空になったら、閉じる") { onOff($0.closesEmptyDockedShelves) },
-            fromBehavior("棚：浮いた棚が空になったら、閉じる") { onOff($0.closesEmptyFloatingShelves) },
+            fromBehavior("棚：画面の端の新しい棚は開いたままにする") { onOff(!$0.foldsNewShelves) },
+            fromBehavior("棚：画面の端の棚が空になったら閉じる") { onOff($0.closesEmptyDockedShelves) },
+            fromBehavior("棚：浮いた棚が空になったら閉じる") { onOff($0.closesEmptyFloatingShelves) },
             // 中身
-            fromBehavior("中身：一緒に置いた複数のものを、スタックにまとめる") { onOff($0.stackMultipleDrops) },
-            fromBehavior("中身：コピーで取り出したものも、棚から外す") { onOff($0.removesCopiedItems) },
+            fromBehavior("中身：一緒に置いた複数のものをスタックにまとめる") { onOff($0.stackMultipleDrops) },
+            fromBehavior("中身：コピーで取り出したものも棚から外す") { onOff($0.removesCopiedItems) },
             // 除外するアプリ（アプリの名前は送らず、件数だけ）
-            fromBehavior("除外するアプリ：自動では出さないアプリ") { ignoredCount($0.ignoredBundleIDs.count) },
+            fromBehavior("除外するアプリ：自動で棚を出さないアプリ") { ignoredCount($0.ignoredBundleIDs.count) },
         ]
     }
 
@@ -88,7 +88,7 @@ enum FeedbackReporter {
             FeedbackContext.Row(name: "画面の数", value: FeedbackContext.count(NSScreen.screens.count, unit: "枚")),
             FeedbackContext.Row(name: "macOS：視差効果を減らす",
                                 value: FeedbackContext.onOff(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)),
-            FeedbackContext.Row(name: "棚の数", value: "出している \(shown.count) 個・隠している \(shelves.count - shown.count) 個"),
+            FeedbackContext.Row(name: "棚の数", value: "表示中 \(shown.count) 個・隠している \(shelves.count - shown.count) 個"),
             FeedbackContext.Row(name: "棚の中身の数（合計）", value: FeedbackContext.count(items)),
         ]
     }
