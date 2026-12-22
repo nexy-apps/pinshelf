@@ -4,7 +4,7 @@ import SwiftUI
 /// 棚の見出しの … ボタンと、見出しの右クリックのメニュー
 ///
 /// この棚のこと → 大きさ → すべての棚に効く設定 → 窓の操作、の順に並べ、まとまりごとに区切り線を入れる。
-/// サブメニューにするのは、選ぶものが多い「色」だけ（ほかは開いてすぐ見えるように）。
+/// サブメニューにするのは、選ぶものが多い「色」と「自動で片付ける」だけ（ほかは開いてすぐ見えるように）。
 struct ShelfMenu: View {
     let state: ShelfState
     let actions: ShelfActions
@@ -29,7 +29,7 @@ struct ShelfMenu: View {
         }
         Toggle("お気に入り（閉じても残す）", isOn: Binding(get: { state.isFavorite }, set: { _ in actions.toggleFavorite() }))
         // ひとことメモ（見出しの下に出す）
-        Button(state.note == nil ? "メモを書く…" : "メモを直す…", action: actions.beginEditNote)
+        Button(state.note == nil ? "メモを書く…" : "メモを編集…", action: actions.beginEditNote)
         if state.note != nil {
             Button("メモを消す") { actions.commitNote("") }
         }
@@ -48,7 +48,7 @@ struct ShelfMenu: View {
         Divider()
 
         // 大きさ（今の置き方の標準が対象。画面の端にあれば画面の端の、浮いていれば浮いているときの標準）
-        Section(state.isDocked ? "大きさ（画面の端にあるときの標準）" : "大きさ（浮いているときの標準）") {
+        Section(state.isDocked ? "大きさ（画面の端にあるとき）" : "大きさ（浮いているとき）") {
             Button("この大きさを標準にする", action: actions.makeSizeDefault)
             Button("標準の大きさに戻す", action: actions.resetSize)
         }
@@ -57,8 +57,8 @@ struct ShelfMenu: View {
 
         // すべての棚に効く設定
         Section("すべての棚") {
-            Toggle("画面の端まで運んだら、自動でしまう", isOn: $docksWhenDraggedToEdge)
-            Toggle("新しい棚は、画面の端で開いたままにする", isOn: Binding(get: { !foldsNewShelves }, set: { foldsNewShelves = !$0 }))
+            Toggle("画面の端までドラッグしたら自動でしまう", isOn: $docksWhenDraggedToEdge)
+            Toggle("画面の端の新しい棚は開いたままにする", isOn: Binding(get: { !foldsNewShelves }, set: { foldsNewShelves = !$0 }))
             Button("設定を開く…", action: actions.openSettings)
         }
 
@@ -74,7 +74,7 @@ extension ShelfExpiryOption {
     /// 棚の … メニューの「自動で片付ける」に出す名前
     var title: LocalizedStringResource {
         switch self {
-        case .today: "今日の終わり（0 時）"
+        case .today: "今日の終わり（24 時）"
         case .threeDays: "3 日後"
         case .oneWeek: "1 週間後"
         }

@@ -45,7 +45,7 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
     private let updateIcon = AppIcon.symbolWithUpdateBadge(accessibilityDescription: String(localized: "Pinshelf（新しいバージョンがあります）"))
     private var windowObservation: NSKeyValueObservation?
 
-    private static let toolTip = String(localized: "Pinshelf（ここにドロップすると棚に入れます）")
+    private static let toolTip = String(localized: "Pinshelf（ここにドロップすると棚に入ります）")
     private static let relativeDateFormatter: RelativeDateTimeFormatter = {
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .short
@@ -107,7 +107,7 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
                 let count = String(localized: "\(entry.count) 個")
                 shelfItem.subtitle = entry.note.map { String(localized: "\(count)・\($0)") } ?? count
                 shelfItem.state = entry.isVisible ? .on : .off
-                shelfItem.toolTip = entry.isVisible ? String(localized: "出している棚を前に出します") : String(localized: "閉じている棚を出します")
+                shelfItem.toolTip = entry.isVisible ? String(localized: "表示中の棚を前に出します") : String(localized: "隠している棚を出します")
                 menu.addItem(shelfItem)
             }
             menu.addItem(makeRemoveFavoritesItem(favorites))
@@ -186,7 +186,7 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
             let count = String(localized: "\(entry.count) 個")
             let closed = Self.relativeDateFormatter.localizedString(for: entry.closedAt, relativeTo: .now)
             shelfItem.subtitle = String(localized: "\(count)・\(closed)")
-            shelfItem.toolTip = String(localized: "閉じたときの位置に、中身ごと開き直します")
+            shelfItem.toolTip = String(localized: "閉じたときの位置で、中身ごと開き直します")
             submenu.addItem(shelfItem)
         }
         submenu.addItem(.separator())
@@ -219,7 +219,7 @@ final class StatusItemController: NSObject, NSWindowDelegate, NSDraggingDestinat
         for entry in favorites {
             let removeItem = shelfItem(entry.title, color: entry.color, id: entry.id, action: #selector(removeFavoriteShelf(_:)))
             removeItem.toolTip = entry.isVisible
-                ? String(localized: "お気に入りから外します（棚は、ふつうの棚として残ります）")
+                ? String(localized: "お気に入りから外します（ふつうの棚としてそのまま残ります）")
                 : String(localized: "お気に入りから外して閉じます（「最近閉じた棚」から開き直せます）")
             submenu.addItem(removeItem)
         }

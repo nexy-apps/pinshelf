@@ -14,12 +14,15 @@ struct EdgeTab: View {
     /// ドラッグで重ねているか（重ねている間は光らせる）
     var isTargeted = false
 
-    private var tooltip: String {
+    private var accessibilityTitle: String {
         let contents = count == 0 ? String(localized: "空") : String(localized: "\(count) 個")
-        let title = name.map { String(localized: "\($0)（\(contents)）") } ?? String(localized: "棚（\(contents)）")
-        return count == 0
-            ? String(localized: "\(title)。ここまで運ぶと開きます")
-            : String(localized: "\(title)。ポインタを乗せると開きます")
+        return name.map { String(localized: "\($0)（\(contents)）") } ?? String(localized: "棚（\(contents)）")
+    }
+
+    private var tooltip: String {
+        count == 0
+            ? String(localized: "\(accessibilityTitle) — ここまでドラッグするか、ポインタを乗せると開きます")
+            : String(localized: "\(accessibilityTitle) — ポインタを乗せると開きます")
     }
 
     var body: some View {
@@ -46,6 +49,9 @@ struct EdgeTab: View {
         .animation(.easeOut(duration: 0.15), value: isTargeted)
         .contentShape(Rectangle())
         .help(tooltip)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityTitle)
+        .accessibilityAddTraits(.isButton)
     }
 }
 

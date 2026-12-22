@@ -40,7 +40,7 @@ final class ShelfPickerMenu: NSObject {
             item.representedObject = entry.id
             item.image = entry.color.menuImage
             let count = String(localized: "\(entry.count) 個")
-            item.subtitle = entry.isHidden ? String(localized: "\(count)・閉じている") : count
+            item.subtitle = entry.isHidden ? String(localized: "\(count)・隠している") : count
             menu.addItem(item)
         }
         menu.addItem(.separator())

@@ -42,7 +42,7 @@ struct ShelfInfoBar: View {
     @ViewBuilder
     private var note: some View {
         if state.isEditingNote {
-            InlineEditField(placeholder: "メモ（例: 金曜までに送る）", initialText: state.note, commit: actions.commitNote, cancel: actions.cancelEditing)
+            InlineEditField(placeholder: "メモ（例：金曜までに送る）", initialText: state.note, commit: actions.commitNote, cancel: actions.cancelEditing)
         } else if let note = state.note {
             Label {
                 Text(note)
@@ -53,7 +53,7 @@ struct ShelfInfoBar: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
-            .help(String(localized: "\(note)（ダブルクリックで書き直す）"))
+            .help(String(localized: "\(note)（ダブルクリックで編集）"))
             .contentShape(Rectangle())
             .onTapGesture(count: 2, perform: actions.beginEditNote)
         }
@@ -92,7 +92,7 @@ struct ExpiryBadge: View {
             .padding(.vertical, 2)
             .background(tint.opacity(0.18), in: Capsule())
             .overlay(Capsule().strokeBorder(tint.opacity(0.55), lineWidth: 1))
-            .help("時間が来たら、ロックしていないものを棚から自動で外します（ファイルは消しません。⌘Z と「最近閉じた棚」から戻せます）")
+            .help("時間になると、ロックしていないものを棚から自動で外します（元のファイルは削除されません。⌘Z や「最近閉じた棚」から戻せます）")
         }
     }
 
